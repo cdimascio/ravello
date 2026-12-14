@@ -1,0 +1,66 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: shows
+    label: Upcoming shows
+    type: collection
+    path: content/shows
+    filename: "{year}-{month}-{day}-{primary}.json"
+    create:
+      label: Add a show
+    view:
+      primary: venue
+      fields: [date, venue, city, region]
+      default: { sort: date, order: asc }
+    fields:
+      - name: date
+        type: date
+        required: true
+      - name: venue
+        type: string
+        required: true
+      - name: city
+        type: string
+        required: true
+      - name: region
+        label: State or region
+        type: string
+      - name: time
+        type: string
+      - name: ticketUrl
+        label: Ticket link
+        type: string
+      - name: isCancelled
+        label: Cancelled
+        type: boolean
+
+  - name: artist
+    label: Artist profile and links
+    type: file
+    path: content/site.json
+    fields:
+      - name: artistName
+        type: string
+        required: true
+      - name: tagline
+        type: string
+      - name: bio
+        type: text
+      - name: spotifyUrl
+        label: Spotify artist, album, or playlist URL
+        type: string
+      - name: youtubeUrl
+        label: YouTube video URL
+        type: string
+      - name: contactEmail
+        type: string
+      - name: mailerLiteAccountId
+        label: MailerLite account ID
+        description: Public account ID from the MailerLite universal embed snippet.
+        type: string
+      - name: mailerLiteFormId
+        label: MailerLite form ID
+        description: Public short form ID from the embedded form HTML snippet.
+        type: string

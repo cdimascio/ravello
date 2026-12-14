@@ -1,0 +1,107 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Play, Ticket } from 'lucide-react';
+import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
+
+const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const dateAtNoon = (value) => new Date(`${value}T12:00:00`);
+const startOfToday = () => { const date = new Date(); date.setHours(0, 0, 0, 0); return date; };
+const longDate = (value) => dateAtNoon(value).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+function ShowCard({ show }) {
+  return <article className="show-card">
+    <div className="show-date"><span>{dateAtNoon(show.date).toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</span><strong>{dateAtNoon(show.date).getDate()}</strong></div>
+    <div className="show-details"><p className="eyebrow">{longDate(show.date)}{show.time ? ` · ${show.time}` : ''}</p><h3>{show.venue}</h3><p className="show-location"><MapPin size={14}/>{[show.city, show.region].filter(Boolean).join(', ')}</p></div>
+    {show.ticketUrl && <a className="ticket-link" href={show.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}
+    {show.isCancelled && <span className="cancelled-label">Cancelled</span>}
+  </article>;
+}
+
+function ShowCalendar({ month, setMonth, events, onSelect }) {
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const firstWeekday = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+  const dayCount = new Date(year, monthIndex + 1, 0).getDate();
+  const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: dayCount }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const eventsByDay = useMemo(() => events.reduce((map, event) => {
+    const date = dateAtNoon(event.date);
+    if (date.getFullYear() === year && date.getMonth() === monthIndex && !event.isCancelled) map.set(date.getDate(), [...(map.get(date.getDate()) || []), event]);
+    return map;
+  }, new Map()), [events, year, monthIndex]);
+  const moveMonth = (delta) => setMonth(new Date(year, monthIndex + delta, 1));
+  return <div className="calendar-panel">
+    <div className="calendar-head"><button aria-label="Previous month" onClick={() => moveMonth(-1)}><ArrowLeft size={17}/></button><h3>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3><button aria-label="Next month" onClick={() => moveMonth(1)}><ArrowRight size={17}/></button></div>
+    <div className="calendar-grid calendar-weekdays">{weekdayNames.map((day) => <span key={day}>{day}</span>)}</div>
+    <div className="calendar-grid">{cells.map((day, index) => <div className={`calendar-day ${day && eventsByDay.has(day) ? 'has-show' : ''}`} key={`${day || 'blank'}-${index}`}>
+      {day && <><span>{day}</span>{(eventsByDay.get(day) || []).map((event) => <button className="calendar-event" key={event.id || `${event.date}-${event.venue}`} onClick={() => onSelect(event)} title={`${event.venue}, ${event.city}`}>{event.venue}</button>)}</>}
+    </div>)}</div>
+  </div>;
+}
+
+function NewsletterSignup({ site }) {
+  const accountId = site.mailerLiteAccountId?.trim();
+  const formId = site.mailerLiteFormId?.trim();
+
+  useEffect(() => {
+    if (!accountId || !formId) return;
+    const win = window;
+    if (!win.ml) {
+      win.ml = function () { (win.ml.q = win.ml.q || []).push(arguments); };
+      const script = document.createElement('script');
+      script.src = 'https://assets.mailerlite.com/js/universal.js';
+      script.async = true;
+      script.dataset.ravelloMailerLite = 'true';
+      document.head.appendChild(script);
+    }
+    win.ml('account', accountId);
+  }, [accountId, formId]);
+
+  return <section className="newsletter-section" id="updates">
+    <div className="newsletter-copy"><p className="eyebrow">LETTERS FROM RAVELLO</p><h2>A little noise in your inbox.</h2><p>New music, upcoming shows, and the occasional note from the road. No noise for noise’s sake.</p><span className="newsletter-consent">Occasional emails only. Unsubscribe whenever you like.</span></div>
+    <div className="newsletter-form-wrap">
+      {accountId && formId
+        ? <div className="ml-embedded" data-form={formId} aria-label="Join the Ravello mailing list" />
+        : <div className="newsletter-not-configured"><span>♫</span><p>Mailing list signup will appear here once it’s connected.</p></div>}
+    </div>
+  </section>;
+}
+
+export default function App() {
+  const [showView, setShowView] = useState('list');
+  const [month, setMonth] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
+  const [selectedShow, setSelectedShow] = useState(null);
+  const upcoming = shows.filter((show) => !show.isCancelled && dateAtNoon(show.date) >= startOfToday());
+  const spotifyUrl = spotifyEmbedUrl(site.spotifyUrl);
+  const youtubeUrl = youtubeEmbedUrl(site.youtubeUrl);
+  const nextShow = upcoming[0];
+
+  return <div className="site-shell">
+    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Updates</a><a href="#about">About</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
+
+    <main id="home">
+      <section className="hero">
+        <div className="hero-copy"><p className="eyebrow hero-kicker">SINGER-SONGWRITER · BOSTON</p><h1>{site.artistName.toLowerCase()}<span className="hero-period">.</span></h1><p className="hero-subtitle">{site.tagline}</p><p className="hero-description">Songs that stay after the room goes quiet.</p><div className="hero-actions"><a href="#music" className="button-primary"><Play size={15} fill="currentColor"/> Hear the music</a><a href="#shows" className="text-link">Find a show <ArrowDownRight size={15}/></a></div></div>
+        <figure className="portrait-frame"><img className="hero-photo" src="/images/hero-ravello.png" alt="Ravello performing with an acoustic guitar under warm stage lights"/><figcaption className="frame-index">RAVELLO · LIVE</figcaption></figure>
+        <div className="hero-index">{nextShow ? <><span>NEXT UP</span><strong>{longDate(nextShow.date)}</strong><em>{nextShow.venue} · {nextShow.city}</em></> : <><span>LIVE DATES</span><strong>No upcoming shows.</strong><em>New dates will be posted here.</em></>}</div>
+      </section>
+
+      <section className="section music-section" id="music"><div className="section-heading"><div><p className="eyebrow">LISTEN & WATCH</p><h2>Music</h2></div><span className="section-note">ON YOUR FAVORITE PLATFORMS</span></div>
+        <div className={`media-grid ${spotifyUrl ? '' : 'no-spotify'}`}>{spotifyUrl && <article className="media-card spotify-card"><div className="media-card-head"><span>01 / STREAM</span><span>SPOTIFY</span></div><iframe title="Ravello on Spotify" src={spotifyUrl} width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"/> </article>}
+          <article className="media-card video-card"><div className="media-card-head"><span>{spotifyUrl ? '02 / VIDEO' : '01 / VIDEO'}</span><span>YOUTUBE</span></div>{youtubeUrl ? <iframe title="Ravello on YouTube" src={youtubeUrl} width="100%" height="352" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="lazy"/> : <div className="media-placeholder"><span className="media-icon"><Play size={21}/></span><h3>One video. Front and center.</h3><p>Add the current YouTube link to feature it here.</p></div>}</article></div>
+        {!spotifyUrl && <p className="spotify-coming"><span>♫</span> Spotify link coming soon</p>}
+      </section>
+
+      <section className="photo-story" aria-label="Live performance photographs"><div className="photo-story-copy"><p className="eyebrow">THE SONG, IN THE ROOM</p><h2>Close enough to feel it.</h2><p>Guitar, voice, a room listening.</p></div><figure className="stage-photo credited-photo"><img src="/images/live-acoustic.jpg" alt="Ravello performing acoustic guitar at a live show"/><figcaption>LIVE PHOTOGRAPHY · DAN BUSLER</figcaption></figure><figure className="stage-photo"><img src="/images/theatrical-stage.jpg" alt="Ravello singing and playing guitar on a warmly lit stage"/><figcaption>RAVELLO · ON STAGE</figcaption></figure></section>
+
+      <section className="section shows-section" id="shows"><div className="section-heading"><div><p className="eyebrow">ON THE ROAD</p><h2>Upcoming shows</h2></div><div className="view-switch" role="group" aria-label="Show display"><button aria-pressed={showView === 'list'} onClick={() => setShowView('list')}>List</button><button aria-pressed={showView === 'calendar'} onClick={() => setShowView('calendar')}><CalendarDays size={14}/> Calendar</button></div></div>
+        {showView === 'calendar' ? <><ShowCalendar month={month} setMonth={setMonth} events={upcoming} onSelect={setSelectedShow}/>{selectedShow && <div className="selected-show"><p className="eyebrow">{longDate(selectedShow.date)}{selectedShow.time ? ` · ${selectedShow.time}` : ''}</p><h3>{selectedShow.venue}</h3><p><MapPin size={14}/>{[selectedShow.city, selectedShow.region].filter(Boolean).join(', ')}</p>{selectedShow.ticketUrl && <a className="ticket-link" href={selectedShow.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}</div>}</> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
+        <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
+      </section>
+
+      <NewsletterSignup site={site}/>
+
+      <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div>{site.contactEmail && <a href={`mailto:${site.contactEmail}`} className="about-link">Get in touch <ArrowUpRight size={15}/></a>}</section>
+    </main>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+  </div>;
+}
