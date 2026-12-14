@@ -76,7 +76,7 @@ export default function App() {
   const nextShow = upcoming[0];
 
   return <div className="site-shell">
-    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Updates</a><a href="#about">About</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
+    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Updates</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
 
     <main id="home">
       <section className="hero">
@@ -100,7 +100,9 @@ export default function App() {
 
       <NewsletterSignup site={site}/>
 
-      <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div>{site.contactEmail && <a href={`mailto:${site.contactEmail}`} className="about-link">Get in touch <ArrowUpRight size={15}/></a>}</section>
+      <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="contact-copy"><p className="eyebrow">GET IN TOUCH</p><h2 id="contact-title">Let’s talk.</h2><p>For bookings, collaborations, or just to say hello.</p></div><div className="contact-action">{site.contactEmail ? <a className="contact-email" href={`mailto:${site.contactEmail}`}>{site.contactEmail} <ArrowUpRight size={16}/></a> : <p className="contact-empty">Add a public contact email in Pages CMS under Artist profile and links.</p>}</div></section>
+
+      <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
     <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;

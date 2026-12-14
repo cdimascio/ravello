@@ -55,6 +55,8 @@ content:
         label: YouTube video URL
         type: string
       - name: contactEmail
+        label: Public contact email
+        description: Shown on the public website so visitors can contact Ravello.
         type: string
       - name: mailerLiteAccountId
         label: MailerLite account ID
