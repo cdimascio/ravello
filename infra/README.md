@@ -1,6 +1,6 @@
 # AWS hosting setup
 
-The site is a static React build served from a private S3 bucket through CloudFront. The deployment role is restricted to GitHub Actions from `cdimascio/ravello` on `main`. The show calendar and `/api/shows.json` feed do not need a database or always-running server.
+The site is a static React build served from a private S3 bucket through CloudFront. The deployment role is restricted to GitHub Actions from the immutable `cdimascio/ravello` repository identity on `main`. The show calendar and `/api/shows.json` feed do not need a database or always-running server.
 
 ## Local AWS profile
 

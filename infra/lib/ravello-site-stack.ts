@@ -11,7 +11,10 @@ export class RavelloSiteStack extends cdk.Stack {
 
     const owner = 'cdimascio';
     const repository = 'ravello';
+    const ownerId = '4706618';
+    const repositoryId = '1495780568';
     const branch = 'main';
+    const trustSubject = `repo:${owner}@${ownerId}/${repository}@${repositoryId}:ref:refs/heads/${branch}`;
 
     const siteBucket = new s3.Bucket(this, 'SiteBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -44,17 +47,13 @@ export class RavelloSiteStack extends cdk.Stack {
         clientIds: ['sts.amazonaws.com'],
       });
 
-    const trustSubjects = [
-      `repo:${owner}/${repository}:ref:refs/heads/${branch}`,
-      `repo:${owner}@*/${repository}@*:ref:refs/heads/${branch}`,
-    ];
     const deployRole = new iam.Role(this, 'GitHubDeployRole', {
       roleName: 'RavelloGitHubDeployRole',
       description: 'GitHub Actions can publish Ravello assets from the main branch only',
       assumedBy: new iam.WebIdentityPrincipal(provider.openIdConnectProviderArn, {
         StringEquals: {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-          'token.actions.githubusercontent.com:sub': trustSubjects[0],
+          'token.actions.githubusercontent.com:sub': trustSubject,
         },
       }),
     });
