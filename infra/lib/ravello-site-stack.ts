@@ -24,6 +24,28 @@ export class RavelloSiteStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
+    // Optional: serve the Stringline tuner (separate repo/bucket) at /tuner/*.
+    // Deploy with: cdk deploy -c tunerBucketName=<tuner bucket>
+    // The tuner stack must grant this distribution read access to its bucket
+    // (see guitar-tuner-web infra README / ravelloDistributionArn context).
+    const tunerBucketName = this.node.tryGetContext('tunerBucketName') as string | undefined;
+    const tunerRewrite = tunerBucketName ? new cloudfront.Function(this, 'TunerRewrite', {
+      code: cloudfront.FunctionCode.fromInline(`
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri === '/tuner' || uri === '/tuner/') {
+            request.uri = '/index.html';
+          } else if (uri.indexOf('/tuner/') === 0) {
+            var rest = uri.slice('/tuner'.length);
+            // SPA fallback: extensionless paths are client routes.
+            request.uri = rest.indexOf('.') === -1 ? '/index.html' : rest;
+          }
+          return request;
+        }
+      `),
+    }) : undefined;
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       defaultRootObject: 'index.html',
       defaultBehavior: {
@@ -37,6 +59,30 @@ export class RavelloSiteStack extends cdk.Stack {
         { httpStatus: 404, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(5) },
       ],
       comment: 'Ravello static artist site',
+      additionalBehaviors: tunerBucketName ? {
+        '/tuner': {
+          origin: origins.S3BucketOrigin.withOriginAccessControl(
+            s3.Bucket.fromBucketName(this, 'TunerBucket', tunerBucketName)),
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+          compress: true,
+          functionAssociations: [{
+            function: tunerRewrite!,
+            eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+          }],
+        },
+        '/tuner/*': {
+          origin: origins.S3BucketOrigin.withOriginAccessControl(
+            s3.Bucket.fromBucketName(this, 'TunerBucketWildcard', tunerBucketName)),
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+          compress: true,
+          functionAssociations: [{
+            function: tunerRewrite!,
+            eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+          }],
+        },
+      } : undefined,
     });
 
     const oidcArn = this.node.tryGetContext('githubOidcProviderArn') as string | undefined;
@@ -76,5 +122,8 @@ export class RavelloSiteStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
     new cdk.CfnOutput(this, 'DistributionDomainName', { value: distribution.distributionDomainName });
     new cdk.CfnOutput(this, 'GitHubDeployRoleArn', { value: deployRole.roleArn });
+    new cdk.CfnOutput(this, 'DistributionArn', {
+      value: `arn:${cdk.Aws.PARTITION}:cloudfront::${cdk.Aws.ACCOUNT_ID}:distribution/${distribution.distributionId}`,
+    });
   }
 }
