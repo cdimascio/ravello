@@ -1,3 +1,4 @@
+import { renderNewsletter } from './newsletter-template.js';
 const $ = id => document.getElementById(id);
 const status = text => { $('status').textContent = text; };
 const config = await fetch('/mailing-config.json', { cache: 'no-store' }).then(r => r.json());
@@ -77,22 +78,9 @@ async function load() {
 for (const id of ['search', 'filter', 'page-size']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => { page = 0; render(); });
 $('prev').onclick = () => { page--; render(); };
 $('next').onclick = () => { page++; render(); };
-function selectTab(which) {
-  for (const [tab, panel] of [['tab-subs', 'sub-panel'], ['tab-compose', 'compose-panel']]) {
-    const selected = tab === which;
-    $(tab).setAttribute('aria-selected', String(selected)); $(tab).tabIndex = selected ? 0 : -1;
-    $(panel).hidden = !selected;
-  }
-}
-$('tab-subs').onclick = () => selectTab('tab-subs');
-$('tab-compose').onclick = () => selectTab('tab-compose');
-for (const id of ['tab-subs', 'tab-compose']) $(id).onkeydown = event => {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-  event.preventDefault();
-  const target = event.key === 'Home' ? 'tab-subs' : event.key === 'End' ? 'tab-compose' : id === 'tab-subs' ? 'tab-compose' : 'tab-subs';
-  selectTab(target); $(target).focus();
-};
-selectTab('tab-subs');
+const newsletterPage = new URLSearchParams(location.search).get('view') === 'newsletter';
+$('sub-panel').hidden = newsletterPage; $('compose-panel').hidden = !newsletterPage;
+$(newsletterPage ? 'tab-compose' : 'tab-subs').setAttribute('aria-current', 'page');
 async function signIn() {
   const verifier = random(), state = random();
   sessionStorage.setItem('ravello-verifier', verifier); sessionStorage.setItem('ravello-state', state);
@@ -118,7 +106,7 @@ async function initialize() {
   }
   $('login').hidden = !!token; $('login-card').hidden = !!token; $('logout').hidden = !token; $('admin').hidden = !token;
   if (!token) { status('Sign in with your administrator account.'); return; }
-  await load(true); await loadCampaigns(); status('Signed in.');
+  await load(true); await loadCampaigns(); if (newsletterPage) await loadDrafts(); status('Signed in.');
 }
 $('login').onclick = () => signIn().catch(e => status(e.message));
 $('logout').onclick = () => { sessionStorage.removeItem('ravello-id-token'); location.assign(config.authDomain + '/logout?' + new URLSearchParams({ client_id: config.clientId, logout_uri: redirect })); };
@@ -149,23 +137,81 @@ async function loadCampaigns() {
     const li = document.createElement('li');
     li.textContent = campaign.createdAt.slice(0,10) + ' · ' + campaign.subject + ' · ' + campaign.status +
       ' · ' + campaign.accepted + ' accepted · ' + campaign.review + ' need review';
-    $('campaigns').append(li);
+    const details = document.createElement('details'), summary = document.createElement('summary'), recipients = document.createElement('ul');
+    summary.textContent = (campaign.mode === 'test' ? 'Test · ' : '') + 'View recipients';
+    details.append(summary, recipients);
+    let loaded = false;
+    details.ontoggle = async () => {
+      if (!details.open || loaded) return;
+      recipients.textContent = 'Loading…';
+      try {
+        const all = []; let cursor = null;
+        do { const result = await request('GET', null, cursor, '/campaigns/' + campaign.id + '/recipients');
+          all.push(...result.recipients); cursor = result.cursor; } while (cursor);
+        recipients.replaceChildren();
+        for (const recipient of all) { const item = document.createElement('li'); item.textContent = recipient.email + ' · ' + recipient.status; recipients.append(item); }
+        if (!all.length) recipients.textContent = 'No recipient records yet.';
+        loaded = true;
+      } catch (e) { recipients.textContent = e.message; }
+    };
+    li.append(details); $('campaigns').append(li);
   }
 }
 const compose = $('compose');
 function preview() {
-  $('preview').textContent = compose.subject.value + '\n\n' + compose.body.value + '\n\n' +
-    compose.address.value + '\nUnsubscribe: [individual link]';
+  $('preview').srcdoc = renderNewsletter({ subject: compose.subject.value || 'A note from Ravello',
+    body: compose.body.value || 'Your message will appear here as you write.', address: compose.address.value || 'Your mailing address',
+    unsubscribe: 'https://ravello.rocks/unsubscribe.html', test: $('test-only').checked });
 }
 compose.addEventListener('input', () => { pendingCampaign = null; preview(); });
+$('test-only').onchange = () => { $('send').textContent = $('test-only').checked ? 'Send test' : 'Send to subscribers'; pendingCampaign = null; preview(); };
+preview();
+let draftId = crypto.randomUUID(), draftTimer, saveChain = Promise.resolve();
+function draftPayload(archived = false) {
+  return { id: draftId, subject: compose.subject.value, body: compose.body.value, address: compose.address.value, archived };
+}
+function saveDraft(archived = false) {
+  const payload = draftPayload(archived);
+  if (!payload.subject && !payload.body && !payload.address) return Promise.resolve();
+  $('draft-status').textContent = 'Saving…';
+  saveChain = saveChain.catch(() => {}).then(() => request('POST', payload, null, '/drafts'));
+  return saveChain.then(() => { $('draft-status').textContent = 'Draft saved'; })
+    .catch(error => { $('draft-status').textContent = 'Draft not saved: ' + error.message; throw error; });
+}
+function applyDraft(draft) {
+  draftId = draft.id; compose.subject.value = draft.subject; compose.body.value = draft.body;
+  compose.address.value = draft.address; preview(); $('draft-status').textContent = 'Draft restored';
+}
+async function loadDrafts() {
+  const data = await request('GET', null, null, '/drafts');
+  $('drafts').replaceChildren();
+  if (!data.drafts.length) { const li = document.createElement('li'); li.textContent = 'No saved drafts yet.'; $('drafts').append(li); }
+  for (const draft of data.drafts) {
+    const li = document.createElement('li'), button = document.createElement('button');
+    button.type = 'button'; button.textContent = (draft.subject || 'Untitled draft') + ' · ' + draft.updatedAt.slice(0, 10);
+    button.onclick = async () => {
+      clearTimeout(draftTimer);
+      try { await saveDraft(); applyDraft(draft); } catch (e) { status(e.message); }
+    };
+    li.append(button); $('drafts').append(li);
+  }
+  if (data.drafts.length) applyDraft(data.drafts[0]);
+}
+$('save-draft').onclick = () => { clearTimeout(draftTimer); saveDraft().catch(e => status(e.message)); };
+compose.addEventListener('input', () => {
+  clearTimeout(draftTimer); draftTimer = setTimeout(() => saveDraft().catch(() => {}), 1200);
+});
 let confirmationPayload = null, sending = false;
 const dialog = $('confirm-send');
 compose.onsubmit = event => {
   event.preventDefault();
   if (!campaignReady) return;
-  confirmationPayload = { id: pendingCampaign || crypto.randomUUID(), subject: compose.subject.value,
+  confirmationPayload = { test: $('test-only').checked, id: pendingCampaign || crypto.randomUUID(), subject: compose.subject.value,
     body: compose.body.value, address: compose.address.value };
   pendingCampaign = confirmationPayload.id;
+  $('confirm-title').textContent = confirmationPayload.test ? 'Confirm test email' : 'Confirm send to everyone';
+  $('confirm-description').textContent = confirmationPayload.test ? 'Send a test to ravello.rocks@gmail.com only?' : 'This sends the newsletter to all active subscribers and cannot be undone.';
+  $('confirm-button').textContent = confirmationPayload.test ? 'Confirm test' : 'Confirm send';
   $('confirm-subject').textContent = 'Subject: ' + confirmationPayload.subject;
   $('confirm-status').textContent = '';
   dialog.showModal();
@@ -178,10 +224,16 @@ $('confirm-button').onclick = async () => {
   $('confirm-button').disabled = $('cancel-send').disabled = true;
   $('confirm-status').textContent = 'Queuing…';
   try {
-    await request('POST', confirmationPayload, null, '/campaigns');
-    dialog.close(); compose.reset(); pendingCampaign = null; preview();
-    status('Campaign queued. Refresh to see delivery progress.');
-    await loadCampaigns();
+    await request('POST', confirmationPayload, null, confirmationPayload.test ? '/test-email' : '/campaigns');
+    dialog.close(); pendingCampaign = null;
+    if (confirmationPayload.test) { status('Test email submitted to SES for ravello.rocks@gmail.com. Your draft is preserved.'); }
+    else {
+      clearTimeout(draftTimer);
+      try { await saveDraft(true); } catch (e) { status('Campaign queued, but draft archive failed: ' + e.message); }
+      draftId = crypto.randomUUID(); compose.reset(); $('test-only').checked = true; preview(); $('send').textContent = 'Send test';
+      status('Campaign queued. Refresh to see delivery progress.');
+      try { await loadCampaigns(); await loadDrafts(); } catch (e) { status('Campaign queued. Refresh to update history.'); }
+    }
   } catch (e) {
     $('confirm-status').textContent = e.message + ' Retry unchanged to reuse the same campaign ID.';
   } finally {

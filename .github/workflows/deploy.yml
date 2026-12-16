@@ -52,6 +52,8 @@ jobs:
             --exclude "mailing-config.json" \
             --exclude "cmd-mailing.html" \
             --exclude "mailing-admin.js" \
+            --exclude "newsletter-template.js" \
+            --exclude "markdown-it.js" \
             --exclude "unsubscribe.html" \
             --exclude "unsubscribe.js" \
             --exclude "cmd" \
@@ -60,7 +62,7 @@ jobs:
             --exclude "robots.txt" \
             --exclude "sitemap.xml" \
             --cache-control "public,max-age=31536000,immutable"
-          for file in mailing-config.json cmd-mailing.html mailing-admin.js unsubscribe.html unsubscribe.js; do
+          for file in mailing-config.json cmd-mailing.html mailing-admin.js newsletter-template.js markdown-it.js unsubscribe.html unsubscribe.js; do
             aws s3 cp "dist/$file" "s3://${SITE_BUCKET_NAME}/$file" --cache-control "no-cache"
           done
           aws s3 cp dist/cmd "s3://${SITE_BUCKET_NAME}/cmd" --content-type "text/html; charset=utf-8" --cache-control "no-cache"

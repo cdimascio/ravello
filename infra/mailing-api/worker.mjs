@@ -1,3 +1,4 @@
+import { renderNewsletter } from './newsletter-template.mjs';
 import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand, DeleteItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { SQSClient, SendMessageCommand, SendMessageBatchCommand } from '@aws-sdk/client-sqs';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
@@ -34,7 +35,7 @@ async function processMessage(message) {
   if (!subscriber.Item || subscriber.Item.suppressed || !subscriber.Item.token) return;
   const deliveryId = 'delivery#' + id + '#' + createHash('sha256').update(email).digest('hex');
   try {
-    await db.send(new PutItemCommand({ TableName: campaigns, Item: { ...key(deliveryId), status: { S: 'sending' } },
+    await db.send(new PutItemCommand({ TableName: campaigns, Item: { ...key(deliveryId), kind: { S: 'delivery#' + id }, createdAt: { S: new Date().toISOString() }, email: { S: email }, status: { S: 'sending' } },
       ConditionExpression: 'attribute_not_exists(id)' }));
   } catch (error) { if (error.name === 'ConditionalCheckFailedException') return; throw error; }
   const campaign = result.Item;
@@ -44,7 +45,8 @@ async function processMessage(message) {
       FromEmailAddress: 'Ravello <newsletter@ravello.rocks>', ReplyToAddresses: ['ravello.rocks@gmail.com'],
       Destination: { ToAddresses: [email] }, ConfigurationSetName: process.env.CONFIG_SET,
       Content: { Simple: { Subject: { Data: campaign.subject.S, Charset: 'UTF-8' },
-        Body: { Text: { Data: campaign.body.S + '\n\n' + campaign.address.S + '\nUnsubscribe: ' + unsubscribe, Charset: 'UTF-8' } } } },
+        Body: { Text: { Data: campaign.body.S + '\n\n' + campaign.address.S + '\nUnsubscribe: ' + unsubscribe, Charset: 'UTF-8' },
+          Html: { Data: renderNewsletter({ subject: campaign.subject.S, body: campaign.body.S, address: campaign.address.S, unsubscribe }), Charset: 'UTF-8' } } } },
     }));
     await db.send(new UpdateItemCommand({ TableName: campaigns, Key: key(deliveryId),
       UpdateExpression: 'SET #s = :s, messageId = :m', ExpressionAttributeNames: { '#s': 'status' },

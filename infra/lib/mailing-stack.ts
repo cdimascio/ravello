@@ -89,10 +89,11 @@ export class MailingStack extends cdk.Stack {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'index.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../mailing-api')),
-      environment: { TABLE_NAME: table.tableName, CAMPAIGN_TABLE: campaigns.tableName, QUEUE_URL: queue.queueUrl },
+      environment: { TABLE_NAME: table.tableName, CAMPAIGN_TABLE: campaigns.tableName, QUEUE_URL: queue.queueUrl, CONFIG_SET: configSet.configurationSetName },
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
     });
+    sender.grantSendEmail(fn);
     fn.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:GetAccount'], resources: ['*'] }));
     fn.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:GetEmailIdentity'], resources: [sender.emailIdentityArn] }));
     table.grantReadWriteData(fn);
@@ -114,6 +115,9 @@ export class MailingStack extends cdk.Stack {
     }
     http.addRoutes({ path: '/subscribers', methods: [api.HttpMethod.GET, api.HttpMethod.POST, api.HttpMethod.PUT, api.HttpMethod.DELETE], integration, authorizer: auth });
     http.addRoutes({ path: '/campaigns', methods: [api.HttpMethod.GET, api.HttpMethod.POST], integration, authorizer: auth });
+    http.addRoutes({ path: '/drafts', methods: [api.HttpMethod.GET, api.HttpMethod.POST], integration, authorizer: auth });
+    http.addRoutes({ path: '/test-email', methods: [api.HttpMethod.POST], integration, authorizer: auth });
+    http.addRoutes({ path: '/campaigns/{id}/recipients', methods: [api.HttpMethod.GET], integration, authorizer: auth });
     const stage = http.defaultStage?.node.defaultChild as api.CfnStage | undefined;
     if (stage) stage.addPropertyOverride('DefaultRouteSettings', { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 });
     new cdk.CfnOutput(this, 'ApiUrl', { value: http.apiEndpoint });
