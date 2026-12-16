@@ -41,7 +41,6 @@ function ShowCalendar({ month, setMonth, events, onSelect }) {
 function NewsletterSignup() {
   const [apiUrl, setApiUrl] = useState('');
   const [email, setEmail] = useState('');
-  const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -60,10 +59,10 @@ function NewsletterSignup() {
     try {
       const response = await fetch(apiUrl + '/subscribe', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, consent, website }),
+        body: JSON.stringify({ email, consent: true, website }),
       });
       if (!response.ok) throw Error();
-      setEmail(''); setConsent(false); setWebsite('');
+      setEmail(''); setWebsite('');
       setMessage('Thanks! Your signup has been received.');
     } catch { setMessage('Could not sign you up. Please try again.'); }
     finally { setBusy(false); }
@@ -75,9 +74,8 @@ function NewsletterSignup() {
         <label htmlFor="signup-email">Email address</label>
         <input id="signup-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
         <div className="signup-honeypot" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label></div>
-        <label className="signup-consent"><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to receive occasional emails from ravello.</label>
-        <button type="submit" disabled={!apiUrl || busy}>{busy ? 'Signing up…' : 'Sign me up'}</button>
-        <p className="newsletter-privacy"><a href="/privacy.html">Privacy</a></p>
+        <button type="submit" disabled={!apiUrl || busy}>{busy ? 'Signing up…' : 'Subscribe to emails'}</button>
+        <p className="newsletter-privacy">By subscribing, you agree to receive these updates. <a href="/privacy.html">Privacy</a></p>
         <p role="status">{message}</p>
       </form>
     </div>
