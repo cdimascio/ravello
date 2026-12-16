@@ -35,3 +35,18 @@ Copy the stack outputs into GitHub **Settings → Secrets and variables → Acti
 | `CLOUDFRONT_DISTRIBUTION_ID` | `DistributionId` |
 
 The `DistributionDomainName` output is the initial site URL. Add `ravello.rocks` only after the new site is reviewed; keep Bandzoogle DNS unchanged until then.
+
+## Serving the tuner at /tuner/
+
+The Stringline tuner lives in `cdimascio/guitar-tuner-web` with its own bucket.
+To serve it at `ravello.rocks/tuner/` from this distribution:
+
+1. Deploy this stack with the tuner bucket name:
+   `AWS_PROFILE=cdimascio-aws npx cdk deploy -c githubOidcProviderArn=<arn> -c tunerBucketName=<tuner SiteBucketName output>`
+2. Copy this stack's `DistributionArn` output and deploy the tuner stack with
+   `-c ravelloDistributionArn=<DistributionArn>` so its bucket policy grants
+   this distribution (OAC) read access.
+3. The tuner must be built with Vite `base: '/tuner/'` so asset URLs resolve
+   under the path. A CloudFront Function strips the `/tuner` prefix before
+   hitting the tuner bucket and falls back to its `index.html` for
+   extensionless (client-route) paths.
