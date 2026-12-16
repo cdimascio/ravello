@@ -59,6 +59,22 @@ export class RavelloSiteStack extends cdk.Stack {
       `),
     });
 
+    const techBlogRewrite = new cloudfront.Function(this, 'TechBlogRewrite', {
+      code: cloudfront.FunctionCode.fromInline(`
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          if (uri === '/tech-blog' || (uri.indexOf('/tech-blog/') === 0 && uri.slice(-1) !== '/' && uri.split('/').pop().indexOf('.') === -1)) {
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
+          }
+          if (uri.indexOf('/tech-blog/') === 0 && uri.slice(-1) === '/') {
+            request.uri = uri + 'index.html';
+          }
+          return request;
+        }
+      `),
+    });
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       domainNames: ['ravello.rocks', 'www.ravello.rocks'],
       certificate,
@@ -68,6 +84,10 @@ export class RavelloSiteStack extends cdk.Stack {
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         compress: true,
+        functionAssociations: [{
+          function: techBlogRewrite,
+          eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+        }],
       },
       errorResponses: [
         { httpStatus: 403, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(5) },
@@ -151,6 +171,38 @@ export class RavelloSiteStack extends cdk.Stack {
       actions: ['cloudfront:CreateInvalidation'],
       resources: [`arn:${cdk.Aws.PARTITION}:cloudfront::${cdk.Aws.ACCOUNT_ID}:distribution/${distribution.distributionId}`],
     }));
+
+    const techBlogRole = new iam.Role(this, 'TechBlogGitHubDeployRole', {
+      roleName: 'TechBlogGitHubDeployRole',
+      description: 'Publish only the tech blog prefix from the tech-blog main branch',
+      assumedBy: new iam.WebIdentityPrincipal(provider.openIdConnectProviderArn, {
+        StringEquals: {
+          'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+          'token.actions.githubusercontent.com:sub': [
+            'repo:cdimascio/tech-blog:ref:refs/heads/main',
+            'repo:cdimascio@4706618/tech-blog@1498604587:ref:refs/heads/main',
+          ],
+        },
+      }),
+    });
+    techBlogRole.addToPolicy(new iam.PolicyStatement({
+      actions: ['s3:GetBucketLocation'],
+      resources: [siteBucket.bucketArn],
+    }));
+    techBlogRole.addToPolicy(new iam.PolicyStatement({
+      actions: ['s3:ListBucket'],
+      resources: [siteBucket.bucketArn],
+      conditions: { StringLike: { 's3:prefix': ['tech-blog', 'tech-blog/*'] } },
+    }));
+    techBlogRole.addToPolicy(new iam.PolicyStatement({
+      actions: ['s3:PutObject', 's3:DeleteObject'],
+      resources: [siteBucket.arnForObjects('tech-blog/*')],
+    }));
+    techBlogRole.addToPolicy(new iam.PolicyStatement({
+      actions: ['cloudfront:CreateInvalidation'],
+      resources: [`arn:${cdk.Aws.PARTITION}:cloudfront::${cdk.Aws.ACCOUNT_ID}:distribution/${distribution.distributionId}`],
+    }));
+    new cdk.CfnOutput(this, 'TechBlogGitHubDeployRoleArn', { value: techBlogRole.roleArn });
 
     new cdk.CfnOutput(this, 'AwsRegion', { value: cdk.Aws.REGION });
     new cdk.CfnOutput(this, 'SiteBucketName', { value: siteBucket.bucketName });

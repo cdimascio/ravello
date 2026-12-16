@@ -104,6 +104,6 @@ export default function App() {
 
       <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tech-blog/">Tech blog <ArrowUpRight size={12}/></a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;
 }
