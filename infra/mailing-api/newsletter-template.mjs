@@ -23,8 +23,7 @@ export function renderNewsletter({ subject, body, address, unsubscribe, test = f
     '<!--[if mso]><table role="presentation" width="600" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->' +
     '<table role="presentation" width="100%" bgcolor="#191716" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background-color:#191716;border:1px solid #37312e">' +
     '<tr><td bgcolor="#211b18" style="padding:24px 24px;background-color:#211b18;border-bottom:4px solid #d9916e">' +
-    '<div style="font:normal 38px/1 Georgia,serif;letter-spacing:-2px;color:#eeeae4">ravello<span style="color:#d9916e">.</span></div>' +
-    '<div style="padding-top:9px;font:11px/1.4 Arial,sans-serif;letter-spacing:2px;color:#c3a38d">LETTERS FROM RAVELLO</div></td></tr>' +
+    '<div style="font:normal 38px/1 Georgia,serif;letter-spacing:-2px;color:#eeeae4">ravello<span style="color:#d9916e">.</span></div></td></tr>' +
     '<tr><td bgcolor="#191716" style="padding:24px 24px;font:16px/1.65 Arial,Helvetica,sans-serif;color:#eeeae4">' +
     '<div style="font:normal 27px/1.2 Georgia,serif;color:#eeeae4;margin-bottom:20px">' + escape(subject) + '</div>' + content + '</td></tr>' +
     '<tr><td bgcolor="#211d1a" style="padding:16px 24px;background-color:#211d1a;border-top:1px solid #37312e;font:12px/1.6 Arial,sans-serif;color:#aaa29b">' +
