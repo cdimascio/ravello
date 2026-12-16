@@ -16,45 +16,83 @@ async function request(method, body, next, path = '/subscribers') {
   if (!response.ok) throw Error(data.error || 'Request failed');
   return data;
 }
+let page = 0;
 function render() {
+  const search = $('search').value.trim().toLowerCase(), filter = $('filter').value;
+  const size = Number($('page-size').value);
+  const filtered = rows.filter(row => row.email.toLowerCase().includes(search) &&
+    (filter === 'all' || (filter === 'suppressed' ? !!row.suppressed : !row.suppressed)));
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  page = Math.min(page, pages - 1);
   $('list').replaceChildren();
-  for (const row of rows) {
-    const li = document.createElement('li');
-    const text = document.createElement('span');
-    text.textContent = row.email + ' · ' + row.subscribedAt.slice(0, 10) + (row.suppressed ? ' · ' + row.suppressed : '') + ' ';
-    const remove = document.createElement('button');
-    remove.textContent = 'Delete';
+  for (const row of filtered.slice(page * size, (page + 1) * size)) {
+    const tr = document.createElement('tr'), email = document.createElement('td'), date = document.createElement('td');
+    email.textContent = row.email; date.textContent = (row.subscribedAt || '').slice(0, 10);
+    const state = document.createElement('td'), badge = document.createElement('span');
+    badge.className = 'badge' + (row.suppressed ? ' muted' : '');
+    badge.textContent = row.suppressed || 'Active'; state.append(badge);
+    const actions = document.createElement('td'), edit = document.createElement('button'), remove = document.createElement('button');
+    edit.textContent = 'Edit'; remove.textContent = 'Delete'; remove.className = 'danger';
+    edit.setAttribute('aria-label', 'Edit ' + row.email); remove.setAttribute('aria-label', 'Delete ' + row.email);
     remove.onclick = async () => {
       if (!confirm('Delete this subscriber from the mailing list?')) return;
       if (!confirm('Confirm permanent deletion of ' + row.email + '?')) return;
-      try { await request('DELETE', { email: row.email }); await load(true); status('Subscriber removed.'); } catch (e) { status(e.message); }
+      try { await request('DELETE', { email: row.email }); await load(true); status('Subscriber deleted.'); }
+      catch (e) { status(e.message); }
     };
-    const edit = document.createElement('button');
-    edit.textContent = 'Edit';
     edit.onclick = () => {
-      const form = document.createElement('form');
-      const input = document.createElement('input');
-      input.type = 'email'; input.required = true; input.value = row.email; input.setAttribute('aria-label', 'Updated email');
-      const save = document.createElement('button'); save.textContent = 'Save';
-      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
-      cancel.onclick = () => form.remove();
-      form.append(input, save, cancel); li.append(form); input.focus(); edit.disabled = true;
-      cancel.onclick = () => { form.remove(); edit.disabled = false; };
+      const form = document.createElement('form'), input = document.createElement('input');
+      form.className = 'stack'; input.type = 'email'; input.required = true; input.value = row.email;
+      input.setAttribute('aria-label', 'Updated email');
+      const save = document.createElement('button'), cancel = document.createElement('button');
+      save.textContent = 'Save'; save.className = 'primary'; cancel.textContent = 'Cancel'; cancel.type = 'button';
+      form.append(input, save, cancel); email.replaceChildren(form); edit.disabled = true; input.focus();
+      cancel.onclick = () => { email.textContent = row.email; edit.disabled = false; edit.focus(); };
       form.onsubmit = async event => {
         event.preventDefault(); save.disabled = true;
         try { await request('PUT', { oldEmail: row.email, email: input.value }); await load(true); status('Subscriber updated.'); }
         catch (e) { status(e.message); save.disabled = false; }
       };
     };
-    li.append(text, edit, remove); $('list').append(li);
+    actions.append(edit, remove); tr.append(email, date, state, actions); $('list').append(tr);
   }
-  $('more').hidden = !cursor;
+  if (!filtered.length) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = 4; td.className = 'empty'; td.textContent = rows.length ? 'No matching subscribers.' : 'No subscribers yet.';
+    tr.append(td); $('list').append(tr);
+  }
+  $('subscriber-summary').textContent = rows.length + ' total · ' + rows.filter(row => !row.suppressed).length + ' active';
+  $('page-info').textContent = filtered.length ? 'Showing ' + (page * size + 1) + '–' + Math.min((page + 1) * size, filtered.length) + ' of ' + filtered.length : '0 results';
+  $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;
 }
-async function load(reset) {
-  const result = await request('GET', null, reset ? null : cursor);
-  rows = reset ? result.subscribers : rows.concat(result.subscribers);
-  cursor = result.cursor; render();
+async function load() {
+  $('subscriber-summary').textContent = 'Loading your audience…';
+  const all = []; let next = null;
+  do {
+    const result = await request('GET', null, next);
+    all.push(...result.subscribers); next = result.cursor;
+  } while (next);
+  rows = all.sort((a, b) => a.email.localeCompare(b.email)); render();
 }
+for (const id of ['search', 'filter', 'page-size']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => { page = 0; render(); });
+$('prev').onclick = () => { page--; render(); };
+$('next').onclick = () => { page++; render(); };
+function selectTab(which) {
+  for (const [tab, panel] of [['tab-subs', 'sub-panel'], ['tab-compose', 'compose-panel']]) {
+    const selected = tab === which;
+    $(tab).setAttribute('aria-selected', String(selected)); $(tab).tabIndex = selected ? 0 : -1;
+    $(panel).hidden = !selected;
+  }
+}
+$('tab-subs').onclick = () => selectTab('tab-subs');
+$('tab-compose').onclick = () => selectTab('tab-compose');
+for (const id of ['tab-subs', 'tab-compose']) $(id).onkeydown = event => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const target = event.key === 'Home' ? 'tab-subs' : event.key === 'End' ? 'tab-compose' : id === 'tab-subs' ? 'tab-compose' : 'tab-subs';
+  selectTab(target); $(target).focus();
+};
+selectTab('tab-subs');
 async function signIn() {
   const verifier = random(), state = random();
   sessionStorage.setItem('ravello-verifier', verifier); sessionStorage.setItem('ravello-state', state);
@@ -78,7 +116,7 @@ async function initialize() {
     token = (await response.json()).id_token;
     sessionStorage.setItem('ravello-id-token', token);
   }
-  $('login').hidden = !!token; $('logout').hidden = !token; $('admin').hidden = !token;
+  $('login').hidden = !!token; $('login-card').hidden = !!token; $('logout').hidden = !token; $('admin').hidden = !token;
   if (!token) { status('Sign in with your administrator account.'); return; }
   await load(true); await loadCampaigns(); status('Signed in.');
 }
@@ -88,7 +126,6 @@ $('add').onsubmit = async event => {
   event.preventDefault(); const form = event.currentTarget;
   try { await request('POST', { email: form.email.value, consent: form.consent.checked }); form.reset(); await load(true); status('Subscriber saved.'); } catch (e) { status(e.message); }
 };
-$('more').onclick = () => load(false).catch(e => status(e.message));
 $('export').onclick = async () => {
   try {
     const all = []; let next = null;
