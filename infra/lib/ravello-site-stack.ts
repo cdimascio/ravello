@@ -98,6 +98,11 @@ export class RavelloSiteStack extends cdk.Stack {
       },
     });
 
+    new route53.TxtRecord(this, 'GoogleSiteVerification', {
+      zone: hostedZone,
+      values: ['google-site-verification=-f_C18pDTz3A4qdbQvYIw3pPBjXvmX7_G-5bfKFd2ZA'],
+    });
+
     new route53.ARecord(this, 'RavelloARecord', {
       zone: hostedZone,
       target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
