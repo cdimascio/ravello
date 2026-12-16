@@ -101,15 +101,18 @@ export class RavelloSiteStack extends cdk.Stack {
     new route53.ARecord(this, 'RavelloARecord', {
       zone: hostedZone,
       target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
+      deleteExisting: true,
     });
     new route53.AaaaRecord(this, 'RavelloAaaaRecord', {
       zone: hostedZone,
       target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
+      deleteExisting: true,
     });
     new route53.CnameRecord(this, 'RavelloWwwRecord', {
       zone: hostedZone,
       recordName: 'www',
       domainName: distribution.distributionDomainName,
+      deleteExisting: true,
     });
 
     const oidcArn = this.node.tryGetContext('githubOidcProviderArn') as string | undefined;
