@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ravello.rocks/sitemap.xml
+Sitemap: https://ravello.rocks/tech-blog/sitemap.xml
