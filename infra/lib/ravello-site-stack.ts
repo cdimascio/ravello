@@ -1,8 +1,11 @@
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 
 export class RavelloSiteStack extends cdk.Stack {
@@ -15,6 +18,20 @@ export class RavelloSiteStack extends cdk.Stack {
     const repositoryId = '1495780568';
     const branch = 'main';
     const trustSubject = `repo:${owner}@${ownerId}/${repository}@${repositoryId}:ref:refs/heads/${branch}`;
+    const hostedZoneId = this.node.tryGetContext('hostedZoneId') as string | undefined;
+    const tunerBucketName = this.node.tryGetContext('tunerBucketName') as string | undefined;
+    if (!hostedZoneId || !tunerBucketName) {
+      throw new Error('Set hostedZoneId and tunerBucketName CDK context values before deploying.');
+    }
+    const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, 'RavelloHostedZone', {
+      hostedZoneId,
+      zoneName: 'ravello.rocks',
+    });
+    const certificate = new acm.Certificate(this, 'RavelloCertificate', {
+      domainName: 'ravello.rocks',
+      subjectAlternativeNames: ['www.ravello.rocks'],
+      validation: acm.CertificateValidation.fromDns(hostedZone),
+    });
 
     const siteBucket = new s3.Bucket(this, 'SiteBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -23,13 +40,9 @@ export class RavelloSiteStack extends cdk.Stack {
       versioned: false,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
-
-    // Optional: serve the Stringline tuner (separate repo/bucket) at /tuner/*.
-    // Deploy with: cdk deploy -c tunerBucketName=<tuner bucket>
-    // The tuner stack must grant this distribution read access to its bucket
-    // (see guitar-tuner-web infra README / ravelloDistributionArn context).
-    const tunerBucketName = this.node.tryGetContext('tunerBucketName') as string | undefined;
-    const tunerRewrite = tunerBucketName ? new cloudfront.Function(this, 'TunerRewrite', {
+    const tunerBucket = s3.Bucket.fromBucketName(this, 'TunerBucket', tunerBucketName);
+    const tunerOrigin = origins.S3BucketOrigin.withOriginAccessControl(tunerBucket);
+    const tunerRewrite = new cloudfront.Function(this, 'TunerRewrite', {
       code: cloudfront.FunctionCode.fromInline(`
         function handler(event) {
           var request = event.request;
@@ -44,9 +57,11 @@ export class RavelloSiteStack extends cdk.Stack {
           return request;
         }
       `),
-    }) : undefined;
+    });
 
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
+      domainNames: ['ravello.rocks', 'www.ravello.rocks'],
+      certificate,
       defaultRootObject: 'index.html',
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),
@@ -59,30 +74,42 @@ export class RavelloSiteStack extends cdk.Stack {
         { httpStatus: 404, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(5) },
       ],
       comment: 'Ravello static artist site',
-      additionalBehaviors: tunerBucketName ? {
+      additionalBehaviors: {
         '/tuner': {
-          origin: origins.S3BucketOrigin.withOriginAccessControl(
-            s3.Bucket.fromBucketName(this, 'TunerBucket', tunerBucketName)),
+          origin: tunerOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           compress: true,
           functionAssociations: [{
-            function: tunerRewrite!,
+            function: tunerRewrite,
             eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
           }],
         },
         '/tuner/*': {
-          origin: origins.S3BucketOrigin.withOriginAccessControl(
-            s3.Bucket.fromBucketName(this, 'TunerBucketWildcard', tunerBucketName)),
+          origin: tunerOrigin,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
           compress: true,
           functionAssociations: [{
-            function: tunerRewrite!,
+            function: tunerRewrite,
             eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
           }],
         },
-      } : undefined,
+      },
+    });
+
+    new route53.ARecord(this, 'RavelloARecord', {
+      zone: hostedZone,
+      target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
+    });
+    new route53.AaaaRecord(this, 'RavelloAaaaRecord', {
+      zone: hostedZone,
+      target: route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution)),
+    });
+    new route53.CnameRecord(this, 'RavelloWwwRecord', {
+      zone: hostedZone,
+      recordName: 'www',
+      domainName: distribution.distributionDomainName,
     });
 
     const oidcArn = this.node.tryGetContext('githubOidcProviderArn') as string | undefined;
@@ -121,6 +148,8 @@ export class RavelloSiteStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'SiteBucketName', { value: siteBucket.bucketName });
     new cdk.CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
     new cdk.CfnOutput(this, 'DistributionDomainName', { value: distribution.distributionDomainName });
+    new cdk.CfnOutput(this, 'WebsiteUrl', { value: 'https://ravello.rocks' });
+    new cdk.CfnOutput(this, 'TunerOriginBucketName', { value: tunerBucketName });
     new cdk.CfnOutput(this, 'GitHubDeployRoleArn', { value: deployRole.roleArn });
     new cdk.CfnOutput(this, 'DistributionArn', {
       value: `arn:${cdk.Aws.PARTITION}:cloudfront::${cdk.Aws.ACCOUNT_ID}:distribution/${distribution.distributionId}`,
