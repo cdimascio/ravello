@@ -36,8 +36,7 @@ function render() {
     edit.textContent = 'Edit'; remove.textContent = 'Delete'; remove.className = 'danger';
     edit.setAttribute('aria-label', 'Edit ' + row.email); remove.setAttribute('aria-label', 'Delete ' + row.email);
     remove.onclick = async () => {
-      if (!confirm('Delete this subscriber from the mailing list?')) return;
-      if (!confirm('Confirm permanent deletion of ' + row.email + '?')) return;
+      if (!confirm('Delete subscriber ' + row.email + '?')) return;
       try { await request('DELETE', { email: row.email }); await load(true); status('Subscriber deleted.'); }
       catch (e) { status(e.message); }
     };
