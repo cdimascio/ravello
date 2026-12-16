@@ -158,9 +158,10 @@ async function loadCampaigns() {
 }
 const compose = $('compose');
 function preview() {
-  $('preview').srcdoc = renderNewsletter({ subject: compose.subject.value || 'A note from Ravello',
+  const html = renderNewsletter({ subject: compose.subject.value || 'A note from Ravello',
     body: compose.body.value || 'Your message will appear here as you write.',
     preview: true, test: $('test-only').checked });
+  $('preview').srcdoc = html; $('preview-desktop').srcdoc = html;
 }
 compose.addEventListener('input', () => { pendingCampaign = null; preview(); });
 $('test-only').onchange = () => { $('send').textContent = $('test-only').checked ? 'Send test' : 'Send to subscribers'; pendingCampaign = null; preview(); };
