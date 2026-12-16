@@ -45,8 +45,8 @@ async function processMessage(message) {
       FromEmailAddress: 'Ravello <newsletter@ravello.rocks>', ReplyToAddresses: ['ravello.rocks@gmail.com'],
       Destination: { ToAddresses: [email] }, ConfigurationSetName: process.env.CONFIG_SET,
       Content: { Simple: { Subject: { Data: campaign.subject.S, Charset: 'UTF-8' },
-        Body: { Text: { Data: campaign.body.S + '\n\n' + campaign.address.S + '\nUnsubscribe: ' + unsubscribe, Charset: 'UTF-8' },
-          Html: { Data: renderNewsletter({ subject: campaign.subject.S, body: campaign.body.S, address: campaign.address.S, unsubscribe }), Charset: 'UTF-8' } } } },
+        Body: { Text: { Data: campaign.body.S + '\n\nUnsubscribe: ' + unsubscribe, Charset: 'UTF-8' },
+          Html: { Data: renderNewsletter({ subject: campaign.subject.S, body: campaign.body.S, unsubscribe }), Charset: 'UTF-8' } } } },
     }));
     await db.send(new UpdateItemCommand({ TableName: campaigns, Key: key(deliveryId),
       UpdateExpression: 'SET #s = :s, messageId = :m', ExpressionAttributeNames: { '#s': 'status' },

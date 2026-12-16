@@ -159,19 +159,19 @@ async function loadCampaigns() {
 const compose = $('compose');
 function preview() {
   $('preview').srcdoc = renderNewsletter({ subject: compose.subject.value || 'A note from Ravello',
-    body: compose.body.value || 'Your message will appear here as you write.', address: compose.address.value || 'Your mailing address',
-    unsubscribe: 'https://ravello.rocks/unsubscribe.html', test: $('test-only').checked });
+    body: compose.body.value || 'Your message will appear here as you write.',
+    preview: true, test: $('test-only').checked });
 }
 compose.addEventListener('input', () => { pendingCampaign = null; preview(); });
 $('test-only').onchange = () => { $('send').textContent = $('test-only').checked ? 'Send test' : 'Send to subscribers'; pendingCampaign = null; preview(); };
 preview();
 let draftId = crypto.randomUUID(), draftTimer, saveChain = Promise.resolve();
 function draftPayload(archived = false) {
-  return { id: draftId, subject: compose.subject.value, body: compose.body.value, address: compose.address.value, archived };
+  return { id: draftId, subject: compose.subject.value, body: compose.body.value, archived };
 }
 function saveDraft(archived = false) {
   const payload = draftPayload(archived);
-  if (!payload.subject && !payload.body && !payload.address) return Promise.resolve();
+  if (!payload.subject && !payload.body) return Promise.resolve();
   $('draft-status').textContent = 'Saving…';
   saveChain = saveChain.catch(() => {}).then(() => request('POST', payload, null, '/drafts'));
   return saveChain.then(() => { $('draft-status').textContent = 'Draft saved'; })
@@ -179,7 +179,7 @@ function saveDraft(archived = false) {
 }
 function applyDraft(draft) {
   draftId = draft.id; compose.subject.value = draft.subject; compose.body.value = draft.body;
-  compose.address.value = draft.address; preview(); $('draft-status').textContent = 'Draft restored';
+  preview(); $('draft-status').textContent = 'Draft restored';
 }
 async function loadDrafts() {
   const data = await request('GET', null, null, '/drafts');
@@ -206,7 +206,7 @@ compose.onsubmit = event => {
   event.preventDefault();
   if (!campaignReady) return;
   confirmationPayload = { test: $('test-only').checked, id: pendingCampaign || crypto.randomUUID(), subject: compose.subject.value,
-    body: compose.body.value, address: compose.address.value };
+    body: compose.body.value };
   pendingCampaign = confirmationPayload.id;
   $('confirm-title').textContent = confirmationPayload.test ? 'Confirm test email' : 'Confirm send to everyone';
   $('confirm-description').textContent = confirmationPayload.test ? 'Send a test to ravello.rocks@gmail.com only?' : 'This sends the newsletter to all active subscribers and cannot be undone.';

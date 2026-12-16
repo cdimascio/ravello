@@ -14,7 +14,7 @@ const styles = {
   code:'font-family:monospace;font-size:14px',table:'border-collapse:collapse',
   th:'border:1px solid #37312e;padding:6px',td:'border:1px solid #37312e;padding:6px'
 };
-export function renderNewsletter({ subject, body, address, unsubscribe, test = false }) {
+export function renderNewsletter({ subject, body, unsubscribe, test = false, preview = false }) {
   const content = markdown.render(body || '').replace(/<(p|h1|h2|h3|a|blockquote|ul|ol|pre|code|table|th|td)(?=[\s>])/g,
     (_, tag) => '<' + tag + ' style="' + styles[tag] + '"');
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(subject) +
@@ -27,7 +27,7 @@ export function renderNewsletter({ subject, body, address, unsubscribe, test = f
     '<tr><td bgcolor="#191716" style="padding:24px 24px;font:16px/1.65 Arial,Helvetica,sans-serif;color:#eeeae4">' +
     '<div style="font:normal 27px/1.2 Georgia,serif;color:#eeeae4;margin-bottom:20px">' + escape(subject) + '</div>' + content + '</td></tr>' +
     '<tr><td bgcolor="#211d1a" style="padding:16px 24px;background-color:#211d1a;border-top:1px solid #37312e;font:12px/1.6 Arial,sans-serif;color:#aaa29b">' +
-    '<a href="https://ravello.rocks/" style="color:#efd0b7;text-decoration:underline">ravello.rocks</a><br>' + escape(address) + '<br>' +
-    (test ? 'Test email · No subscription changes' : '<a href="' + escape(unsubscribe) + '" style="color:#efd0b7;text-decoration:underline">Unsubscribe</a>') +
+    '<a href="https://ravello.rocks/" style="color:#efd0b7;text-decoration:underline">ravello.rocks</a><br>' +
+    (test ? 'Test email · No subscription changes' : preview ? '<span style="color:#efd0b7;text-decoration:underline">Unsubscribe</span>' : '<a href="' + escape(unsubscribe) + '" style="color:#efd0b7;text-decoration:underline">Unsubscribe</a>') +
     '</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>';
 }

@@ -66,30 +66,29 @@ export async function handler(event) {
       const result = await db.send(new QueryCommand({ TableName: process.env.CAMPAIGN_TABLE, IndexName: 'by-kind-date',
         KeyConditionExpression: 'kind = :kind', ExpressionAttributeValues: { ':kind': { S: 'draft' } }, ScanIndexForward: false, Limit: 20 }));
       return reply(200, { drafts: (result.Items || []).map(x => ({ id: x.id.S.slice(6), updatedAt: x.createdAt.S,
-        subject: x.subject?.S || '', body: x.body?.S || '', address: x.address?.S || '' })) });
+        subject: x.subject?.S || '', body: x.body?.S || '' })) });
     }
     if (route === 'POST /drafts') {
       const id = body.id;
       if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id) ||
-        !['subject','body','address'].every(k => typeof body[k] === 'string') ||
-        body.subject.length > 160 || body.body.length > 20000 || body.address.length > 300)
+        !['subject','body'].every(k => typeof body[k] === 'string') ||
+        body.subject.length > 160 || body.body.length > 20000)
         return reply(400, { error: 'Invalid draft.' });
       await db.send(new PutItemCommand({ TableName: process.env.CAMPAIGN_TABLE, Item: {
         id: { S: 'draft#' + id }, kind: { S: body.archived === true ? 'archived-draft' : 'draft' }, createdAt: { S: new Date().toISOString() },
-        subject: { S: body.subject }, body: { S: body.body }, address: { S: body.address } } }));
+        subject: { S: body.subject }, body: { S: body.body } } }));
       return reply(200, { ok: true });
     }
     if (route === 'POST /test-email') {
       if (!await sendingReady()) return reply(409, { error: 'SES is not ready for production sending.' });
-      const { id, subject, body: content, address } = body;
+      const { id, subject, body: content } = body;
       if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) ||
         typeof subject !== 'string' || !subject.trim() || subject.length > 160 || /[\r\n]/.test(subject) ||
-        typeof content !== 'string' || !content.trim() || content.length > 20000 ||
-        typeof address !== 'string' || address.trim().length < 8 || address.length > 300)
-        return reply(400, { error: 'Enter a subject, message and postal address.' });
+        typeof content !== 'string' || !content.trim() || content.length > 20000 )
+        return reply(400, { error: 'Enter a subject and message.' });
       const now = new Date().toISOString(), recipient = 'ravello.rocks@gmail.com';
       const record = { id: { S: 'campaign#' + id }, kind: { S: 'campaign' }, createdAt: { S: now },
-        subject: { S: subject }, body: { S: content }, address: { S: address }, mode: { S: 'test' }, status: { S: 'sending' } };
+        subject: { S: subject }, body: { S: content }, mode: { S: 'test' }, status: { S: 'sending' } };
       try {
         await db.send(new PutItemCommand({ TableName: process.env.CAMPAIGN_TABLE, Item: record, ConditionExpression: 'attribute_not_exists(id)' }));
       } catch (error) {
@@ -103,8 +102,8 @@ export async function handler(event) {
         const sent = await ses.send(new SendEmailCommand({ FromEmailAddress: 'Ravello <newsletter@ravello.rocks>',
           ReplyToAddresses: ['ravello.rocks@gmail.com'], Destination: { ToAddresses: [recipient] }, ConfigurationSetName: process.env.CONFIG_SET,
           Content: { Simple: { Subject: { Data: subject, Charset: 'UTF-8' }, Body: {
-            Text: { Data: content + '\n\n' + address + '\nTest email', Charset: 'UTF-8' },
-            Html: { Data: renderNewsletter({ subject, body: content, address, test: true }), Charset: 'UTF-8' } } } } }));
+            Text: { Data: content + '\n\nTest email', Charset: 'UTF-8' },
+            Html: { Data: renderNewsletter({ subject, body: content, test: true }), Charset: 'UTF-8' } } } } }));
         await db.send(new UpdateItemCommand({ TableName: process.env.CAMPAIGN_TABLE, Key: deliveryId,
           UpdateExpression: 'SET #s = :s, messageId = :m', ExpressionAttributeNames: { '#s': 'status' },
           ExpressionAttributeValues: { ':s': { S: 'accepted' }, ':m': { S: sent.MessageId || '' } } }));
@@ -144,19 +143,17 @@ export async function handler(event) {
     if (route === 'POST /campaigns') {
       if (!await sendingReady()) return reply(409, { error: 'SES is not ready for production sending.' });
       const id = body.id, subject = typeof body.subject === 'string' ? body.subject.trim() : '',
-        content = typeof body.body === 'string' ? body.body.trim() : '',
-        address = typeof body.address === 'string' ? body.address.trim() : '';
+        content = typeof body.body === 'string' ? body.body.trim() : '';
       if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) ||
-        !subject || subject.length > 160 || /[\r\n]/.test(subject) || !content || content.length > 20000 ||
-        address.length < 8 || address.length > 300) return reply(400, { error: 'Enter a subject, message and postal address.' });
+        !subject || subject.length > 160 || /[\r\n]/.test(subject) || !content || content.length > 20000 ) return reply(400, { error: 'Enter a subject and message.' });
       const item = { id: { S: 'campaign#' + id }, kind: { S: 'campaign' }, createdAt: { S: new Date().toISOString() },
-        subject: { S: subject }, body: { S: content }, address: { S: address }, mode: { S: 'broadcast' }, status: { S: 'queued' } };
+        subject: { S: subject }, body: { S: content }, mode: { S: 'broadcast' }, status: { S: 'queued' } };
       try {
         await db.send(new PutItemCommand({ TableName: process.env.CAMPAIGN_TABLE, Item: item, ConditionExpression: 'attribute_not_exists(id)' }));
       } catch (error) {
         if (error.name !== 'ConditionalCheckFailedException') throw error;
         const existing = await db.send(new GetItemCommand({ TableName: process.env.CAMPAIGN_TABLE, Key: { id: item.id }, ConsistentRead: true }));
-        if (!existing.Item || existing.Item.subject.S !== subject || existing.Item.body.S !== content || existing.Item.address.S !== address)
+        if (!existing.Item || existing.Item.subject.S !== subject || existing.Item.body.S !== content)
           return reply(409, { error: 'Campaign ID already used.' });
       }
       await sqs.send(new SendMessageCommand({ QueueUrl: process.env.QUEUE_URL, MessageBody: JSON.stringify({ type: 'fanout', id }) }));
