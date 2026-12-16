@@ -9,5 +9,5 @@ new RavelloSiteStack(app, 'RavelloSiteStack', {
     account: process.env.CDK_DEFAULT_ACCOUNT,
     region: process.env.CDK_DEFAULT_REGION || 'us-east-1',
   },
-  description: 'Static Ravello artist website and restricted GitHub Actions deployment role',
+  description: 'Ravello website and guitar tuner on one CloudFront distribution with restricted GitHub Actions deployment roles',
 });

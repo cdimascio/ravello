@@ -1,6 +1,6 @@
 # AWS hosting setup
 
-The site is a static React build served from a private S3 bucket through CloudFront. The deployment role is restricted to GitHub Actions from the immutable `cdimascio/ravello` repository identity on `main`. The show calendar and `/api/shows.json` feed do not need a database or always-running server.
+The artist site and guitar tuner use one CloudFront distribution with two private S3 origins. `ravello.rocks` serves the artist site, and `/tuner` routes to the tuner bucket. Each GitHub repository has its own OIDC deployment role and bucket permissions. The show calendar and `/api/shows.json` feed do not need a database or always-running server.
 
 ## Local AWS profile
 
@@ -13,14 +13,19 @@ aws sts get-caller-identity --profile cdimascio-aws
 
 Use the profile that returns account `128514618271`. If its IAM Identity Center session has expired, run `aws sso login --profile cdimascio-aws` and verify again.
 
-## First-time stack deployment
+## DNS and deployment
 
-From this directory:
+The `ravello.rocks` registration is in AWS. Its Route 53 hosted zone is `Z01626543JBTWN6K1D0EL`, and the registrar now delegates to the four Route 53 nameservers. Before delegation, the zone was seeded with the old Bandzoogle apex IPv4/IPv6 and `www` alias. CDK creates and validates the us-east-1 ACM certificate, then points the apex and `www` to CloudFront.
+
+From this directory, pass the hosted zone ID and existing tuner bucket name:
 
 ```sh
 npm ci
 AWS_PROFILE=cdimascio-aws npx cdk bootstrap aws://128514618271/us-east-1
-AWS_PROFILE=cdimascio-aws npx cdk deploy -c githubOidcProviderArn=arn:aws:iam::128514618271:oidc-provider/token.actions.githubusercontent.com
+AWS_PROFILE=cdimascio-aws npx cdk deploy \
+  -c githubOidcProviderArn=arn:aws:iam::128514618271:oidc-provider/token.actions.githubusercontent.com \
+  -c hostedZoneId=Z01626543JBTWN6K1D0EL \
+  -c tunerBucketName=stringlinesitestack-sitebucket397a1860-b9pqlnkpa5jg
 ```
 
 The tuner stack already created the GitHub OIDC provider in the same AWS account, so pass its provider ARN to reuse it. If you deploy to a different account, omit the context option and this stack will create a provider.
@@ -34,19 +39,10 @@ Copy the stack outputs into GitHub **Settings → Secrets and variables → Acti
 | `SITE_BUCKET_NAME` | `SiteBucketName` |
 | `CLOUDFRONT_DISTRIBUTION_ID` | `DistributionId` |
 
-The `DistributionDomainName` output is the initial site URL. Add `ravello.rocks` only after the new site is reviewed; keep Bandzoogle DNS unchanged until then.
+The public site is `https://ravello.rocks`; the tuner is `https://ravello.rocks/tuner`. The Ravello workflow publishes the artist site to its bucket. The tuner workflow publishes to its own bucket and invalidates the shared distribution.
 
 ## Serving the tuner at /tuner/
 
-The Stringline tuner lives in `cdimascio/guitar-tuner-web` with its own bucket.
-To serve it at `ravello.rocks/tuner/` from this distribution:
+The Stringline tuner lives in `cdimascio/guitar-tuner-web` and has its own private bucket. Set `tunerBucketName` to that bucket's `SiteBucketName` output when deploying this stack. The distribution routes both `/tuner` and `/tuner/*` to that bucket. A CloudFront Function strips the path prefix and sends extensionless routes to the tuner's `index.html`.
 
-1. Deploy this stack with the tuner bucket name:
-   `AWS_PROFILE=cdimascio-aws npx cdk deploy -c githubOidcProviderArn=<arn> -c tunerBucketName=<tuner SiteBucketName output>`
-2. Copy this stack's `DistributionArn` output and deploy the tuner stack with
-   `-c ravelloDistributionArn=<DistributionArn>` so its bucket policy grants
-   this distribution (OAC) read access.
-3. The tuner must be built with Vite `base: '/tuner/'` so asset URLs resolve
-   under the path. A CloudFront Function strips the `/tuner` prefix before
-   hitting the tuner bucket and falls back to its `index.html` for
-   extensionless (client-route) paths.
+The tuner repository's stack grants the Ravello distribution read access to the bucket and cache invalidation permission to the tuner deployment role. Its Vite base path is `/tuner/`, so scripts, styles, and the favicon load beneath the URL prefix.
