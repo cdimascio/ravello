@@ -7,10 +7,18 @@ const dateAtNoon = (value) => new Date(`${value}T12:00:00`);
 const startOfToday = () => { const date = new Date(); date.setHours(0, 0, 0, 0); return date; };
 const longDate = (value) => dateAtNoon(value).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
+function VenueLocation({ show }) {
+  const city = [show.city, show.region].filter(Boolean).join(', ');
+  const query = [show.venue, show.address, city].filter(Boolean).join(', ');
+  return <a className="show-location" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">
+    <MapPin size={14}/><span>{[show.address, city].filter(Boolean).join(' · ') || show.venue}</span><ArrowUpRight size={12}/>
+  </a>;
+}
+
 function ShowCard({ show }) {
   return <article className="show-card">
     <div className="show-date"><span>{dateAtNoon(show.date).toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</span><strong>{dateAtNoon(show.date).getDate()}</strong></div>
-    <div className="show-details"><p className="eyebrow">{longDate(show.date)}{show.time ? ` · ${show.time}` : ''}</p><h3>{show.venue}</h3><p className="show-location"><MapPin size={14}/>{[show.city, show.region].filter(Boolean).join(', ')}</p></div>
+    <div className="show-details"><p className="eyebrow">{longDate(show.date)}{show.time ? ` · ${show.time}` : ''}</p><h3>{show.venue}</h3><VenueLocation show={show}/></div>
     {show.ticketUrl && <a className="ticket-link" href={show.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}
     {show.isCancelled && <span className="cancelled-label">Cancelled</span>}
   </article>;
@@ -92,7 +100,7 @@ export default function App() {
   const nextShow = upcoming[0];
 
   return <div className="site-shell">
-    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Updates</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
+    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Mailing list</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
 
     <main id="home">
       <section className="hero">
@@ -110,7 +118,7 @@ export default function App() {
       <section className="photo-story" aria-label="Live performance photographs"><div className="photo-story-copy"><p className="eyebrow">THE SONG, IN THE ROOM</p><h2>Close enough to feel it.</h2><p>Guitar, voice, a room listening.</p></div><figure className="stage-photo credited-photo"><img src="/images/live-acoustic.jpg" alt="Ravello performing acoustic guitar at a live show"/><figcaption>LIVE PHOTOGRAPHY · DAN BUSLER</figcaption></figure><figure className="stage-photo"><img src="/images/theatrical-stage.jpg" alt="Ravello singing and playing guitar on a warmly lit stage"/><figcaption>RAVELLO · ON STAGE</figcaption></figure></section>
 
       <section className="section shows-section" id="shows"><div className="section-heading"><div><p className="eyebrow">ON THE ROAD</p><h2>Upcoming shows</h2></div><div className="view-switch" role="group" aria-label="Show display"><button aria-pressed={showView === 'list'} onClick={() => setShowView('list')}>List</button><button aria-pressed={showView === 'calendar'} onClick={() => setShowView('calendar')}><CalendarDays size={14}/> Calendar</button></div></div>
-        {showView === 'calendar' ? <><ShowCalendar month={month} setMonth={setMonth} events={upcoming} onSelect={setSelectedShow}/>{selectedShow && <div className="selected-show"><p className="eyebrow">{longDate(selectedShow.date)}{selectedShow.time ? ` · ${selectedShow.time}` : ''}</p><h3>{selectedShow.venue}</h3><p><MapPin size={14}/>{[selectedShow.city, selectedShow.region].filter(Boolean).join(', ')}</p>{selectedShow.ticketUrl && <a className="ticket-link" href={selectedShow.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}</div>}</> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
+        {showView === 'calendar' ? <><ShowCalendar month={month} setMonth={setMonth} events={shows.filter(show => !show.isCancelled)} onSelect={setSelectedShow}/>{selectedShow && <div className="selected-show"><p className="eyebrow">{longDate(selectedShow.date)}{selectedShow.time ? ` · ${selectedShow.time}` : ''}</p><h3>{selectedShow.venue}</h3><VenueLocation show={selectedShow}/>{selectedShow.ticketUrl && <a className="ticket-link" href={selectedShow.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}</div>}</> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
         <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
       </section>
 
@@ -120,6 +128,6 @@ export default function App() {
 
       <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/privacy.html">Privacy</a><a href="/tech-blog/">Tech blog <ArrowUpRight size={12}/></a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/privacy.html">Privacy</a><a href="/tech/">Tech <ArrowUpRight size={12}/></a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;
 }

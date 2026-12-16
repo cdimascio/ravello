@@ -64,10 +64,18 @@ export class RavelloSiteStack extends cdk.Stack {
         function handler(event) {
           var request = event.request;
           var uri = request.uri;
-          if (uri === '/tech-blog' || (uri.indexOf('/tech-blog/') === 0 && uri.slice(-1) !== '/' && uri.split('/').pop().indexOf('.') === -1)) {
+          if (uri === '/tech-blog' || uri.indexOf('/tech-blog/') === 0) {
+            var destination = '/tech' + uri.slice('/tech-blog'.length);
+            var query = Object.keys(request.querystring).map(function(key) {
+              var item = request.querystring[key];
+              return (item.multiValue || [item]).map(function(v) { return encodeURIComponent(key) + '=' + encodeURIComponent(v.value); }).join('&');
+            }).join('&');
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: destination + (query ? '?' + query : '') } } };
+          }
+          if (uri === '/tech' || (uri.indexOf('/tech/') === 0 && uri.slice(-1) !== '/' && uri.split('/').pop().indexOf('.') === -1)) {
             return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
           }
-          if (uri.indexOf('/tech-blog/') === 0 && uri.slice(-1) === '/') {
+          if (uri.indexOf('/tech/') === 0 && uri.slice(-1) === '/') {
             request.uri = uri + 'index.html';
           }
           return request;
@@ -192,11 +200,11 @@ export class RavelloSiteStack extends cdk.Stack {
     techBlogRole.addToPolicy(new iam.PolicyStatement({
       actions: ['s3:ListBucket'],
       resources: [siteBucket.bucketArn],
-      conditions: { StringLike: { 's3:prefix': ['tech-blog', 'tech-blog/*'] } },
+      conditions: { StringLike: { 's3:prefix': ['tech', 'tech/*', 'tech-blog', 'tech-blog/*'] } },
     }));
     techBlogRole.addToPolicy(new iam.PolicyStatement({
       actions: ['s3:PutObject', 's3:DeleteObject'],
-      resources: [siteBucket.arnForObjects('tech-blog/*')],
+      resources: [siteBucket.arnForObjects('tech/*'), siteBucket.arnForObjects('tech-blog/*')],
     }));
     techBlogRole.addToPolicy(new iam.PolicyStatement({
       actions: ['cloudfront:CreateInvalidation'],

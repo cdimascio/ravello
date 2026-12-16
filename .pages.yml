@@ -27,6 +27,10 @@ content:
       - name: region
         label: State or region
         type: string
+      - name: address
+        label: Venue street address
+        description: Street address, optionally including ZIP code. Used for Google Maps.
+        type: string
       - name: time
         type: string
       - name: ticketUrl

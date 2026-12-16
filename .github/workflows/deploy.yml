@@ -45,6 +45,8 @@ jobs:
             --delete \
             --exclude "index.html" \
             --exclude "favicon.svg" \
+            --exclude "tech" \
+            --exclude "tech/*" \
             --exclude "tech-blog" \
             --exclude "tech-blog/*" \
             --exclude "mailing-config.json" \
