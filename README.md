@@ -35,7 +35,7 @@ See [MailerLite’s embedded-form setup](https://www.mailerlite.com/help/how-to-
 
 ## AWS deployment
 
-The `infra/` directory defines private S3 and CloudFront hosting plus a GitHub OIDC deploy role. See [`infra/README.md`](infra/README.md) for setup steps. DNS for `ravello.rocks` should stay with the existing site until the replacement is ready and reviewed.
+The `infra/` directory defines private S3 and CloudFront hosting for both the artist website and tuner, ACM TLS, Route 53 records, and GitHub OIDC deploy roles. See [`infra/README.md`](infra/README.md) for setup. The artist website and tuner use separate buckets and deploy workflows, with one shared CloudFront distribution routing `/tuner` to the tuner.
 
 ## Design status
 
