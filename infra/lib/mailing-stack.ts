@@ -60,6 +60,12 @@ export class MailingStack extends cdk.Stack {
     campaigns.grantReadWriteData(worker);
     queue.grantSendMessages(worker);
     sender.grantSendEmail(worker);
+    const configurationSetArn = cdk.Stack.of(this).formatArn({
+      service: 'ses', resource: 'configuration-set', resourceName: configSet.configurationSetName,
+      arnFormat: cdk.ArnFormat.SLASH_RESOURCE_NAME,
+    });
+    const configurationSetSend = new iam.PolicyStatement({ actions: ['ses:SendEmail'], resources: [configurationSetArn] });
+    worker.addToRolePolicy(configurationSetSend);
     const feedback = new lambda.Function(this, 'FeedbackHandler', {
       runtime: lambda.Runtime.NODEJS_22_X, handler: 'feedback.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../mailing-api')),
@@ -94,6 +100,7 @@ export class MailingStack extends cdk.Stack {
       memorySize: 256,
     });
     sender.grantSendEmail(fn);
+    fn.addToRolePolicy(configurationSetSend);
     fn.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:GetAccount'], resources: ['*'] }));
     fn.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:GetEmailIdentity'], resources: [sender.emailIdentityArn] }));
     table.grantReadWriteData(fn);

@@ -209,6 +209,7 @@ compose.onsubmit = event => {
   confirmationPayload = { test: $('test-only').checked, id: pendingCampaign || crypto.randomUUID(), subject: compose.subject.value,
     body: compose.body.value };
   pendingCampaign = confirmationPayload.id;
+  if (confirmationPayload.test) { performSend(); return; }
   $('confirm-title').textContent = confirmationPayload.test ? 'Confirm test email' : 'Confirm send to everyone';
   $('confirm-description').textContent = confirmationPayload.test ? 'Send a test to ravello.rocks@gmail.com only?' : 'This sends the newsletter to all active subscribers and cannot be undone.';
   $('confirm-button').textContent = confirmationPayload.test ? 'Confirm test' : 'Confirm send';
@@ -218,15 +219,17 @@ compose.onsubmit = event => {
 };
 $('cancel-send').onclick = () => dialog.close();
 dialog.addEventListener('cancel', event => { if (sending) event.preventDefault(); });
-$('confirm-button').onclick = async () => {
+async function performSend() {
   if (sending || !confirmationPayload) return;
   sending = true;
   $('confirm-button').disabled = $('cancel-send').disabled = true;
+  $('send').disabled = true;
+  $('send-status').textContent = confirmationPayload.test ? 'Sending test…' : '';
   $('confirm-status').textContent = 'Queuing…';
   try {
     await request('POST', confirmationPayload, null, confirmationPayload.test ? '/test-email' : '/campaigns');
-    dialog.close(); pendingCampaign = null;
-    if (confirmationPayload.test) { status('Test email submitted to SES for ravello.rocks@gmail.com. Your draft is preserved.'); }
+    if (dialog.open) dialog.close(); pendingCampaign = null;
+    if (confirmationPayload.test) { $('send-status').textContent = 'Test submitted to SES for ravello.rocks@gmail.com.'; }
     else {
       clearTimeout(draftTimer);
       try { await saveDraft(true); } catch (e) { status('Campaign queued, but draft archive failed: ' + e.message); }
@@ -235,9 +238,13 @@ $('confirm-button').onclick = async () => {
       try { await loadCampaigns(); await loadDrafts(); } catch (e) { status('Campaign queued. Refresh to update history.'); }
     }
   } catch (e) {
-    $('confirm-status').textContent = e.message + ' Retry unchanged to reuse the same campaign ID.';
+    const message = e.message + ' Check previous sends before retrying if delivery is uncertain.';
+    if (confirmationPayload.test) $('send-status').textContent = message;
+    else $('confirm-status').textContent = message;
   } finally {
     sending = false;
+    $('send').disabled = !campaignReady;
     $('confirm-button').disabled = $('cancel-send').disabled = false;
   }
-};
+}
+$('confirm-button').onclick = performSend;
