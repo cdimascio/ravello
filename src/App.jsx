@@ -41,6 +41,11 @@ function ShowCalendar({ month, setMonth, events, onSelect }) {
 function NewsletterSignup({ site }) {
   const accountId = site.mailerLiteAccountId?.trim();
   const formId = site.mailerLiteFormId?.trim();
+  let signupUrl = '';
+  try {
+    const url = new URL(site.mailerLiteSignupUrl || '');
+    if (url.protocol === 'https:') signupUrl = url.href;
+  } catch { /* No hosted signup URL configured. */ }
 
   useEffect(() => {
     if (!accountId || !formId) return;
@@ -59,9 +64,10 @@ function NewsletterSignup({ site }) {
   return <section className="newsletter-section" id="updates">
     <div className="newsletter-copy"><p className="eyebrow">LETTERS FROM RAVELLO</p><h2>A little noise in your inbox.</h2><p>New music, upcoming shows, and the occasional note from the road. No noise for noise’s sake.</p><span className="newsletter-consent">Occasional emails only. Unsubscribe whenever you like.</span></div>
     <div className="newsletter-form-wrap">
-      {accountId && formId
-        ? <div className="ml-embedded" data-form={formId} aria-label="Join the Ravello mailing list" />
-        : <div className="newsletter-not-configured"><span>♫</span><p>Mailing list signup will appear here once it’s connected.</p></div>}
+      {accountId && formId && <div className="ml-embedded" data-form={formId} aria-label="Join the Ravello mailing list" />}
+      {signupUrl && <a className="newsletter-signup-link" href={signupUrl}>Join the mailing list <ArrowUpRight size={14}/></a>}
+      {!accountId && !signupUrl && <div className="newsletter-not-configured"><span>♫</span><p>Mailing list signup will appear here once it’s connected.</p></div>}
+      {(accountId && formId || signupUrl) && <p className="newsletter-privacy">By signing up, you agree to receive updates. <a href="/privacy.html">Privacy</a></p>}
     </div>
   </section>;
 }

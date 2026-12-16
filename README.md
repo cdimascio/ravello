@@ -40,3 +40,9 @@ The `infra/` directory defines private S3 and CloudFront hosting for both the ar
 ## Design status
 
 The layout uses a dark, intimate mood and the supplied performance photos. The home hero now includes the abstract glass texture used on the current ravello.rocks home page, darkened and warmed to sit with the site’s charcoal and copper palette. The texture is an Unsplash image; Unsplash’s standard license permits copying and modifying it for commercial use.
+
+## Management hub
+
+Visit https://ravello.rocks/cmd for links to Pages CMS and MailerLite. The hub is unlisted and marked noindex, and robots.txt disallows crawling it. It contains no subscriber data or credentials. Provider sign-in protects the linked dashboards.
+
+Configure the MailerLite account and form IDs in **Artist profile and links** to enable the embedded signup. Optionally add the hosted signup URL as a fallback. Manage individual subscribers and add consenting contacts in MailerLite. Pages CMS manages public form settings only; never commit subscriber emails to this public repository.

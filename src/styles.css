@@ -32,3 +32,5 @@
 .hero-copy .hero-description{font-size:clamp(14px,1.5vw,17px);line-height:1.5;color:#b8aaa0;max-width:370px}
 @media(max-width:700px){.hero-copy .hero-subtitle{font-size:13px;line-height:1.45}.hero-copy .hero-description{font-size:12px;line-height:1.5;max-width:290px}}
 @media(max-width:420px){.hero-copy .hero-kicker{font-size:9px;letter-spacing:.95px}.hero-copy .hero-subtitle{font-size:12px;line-height:1.4}.hero-copy .hero-description{font-size:11px;line-height:1.5;max-width:260px}}
+
+.newsletter-signup-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-soft);text-decoration:underline;text-underline-offset:3px}.newsletter-privacy{font-size:11px;color:var(--muted);margin:10px 0 0}.newsletter-privacy a{text-decoration:underline}

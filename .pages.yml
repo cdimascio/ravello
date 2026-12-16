@@ -66,3 +66,7 @@ content:
         label: MailerLite form ID
         description: Public short form ID from the embedded form HTML snippet.
         type: string
+      - name: mailerLiteSignupUrl
+        label: Hosted mailing-list signup URL
+        description: Optional MailerLite hosted signup page, used if the embedded form is unavailable.
+        type: string
