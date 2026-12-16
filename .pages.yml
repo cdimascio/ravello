@@ -58,15 +58,3 @@ content:
         label: Public contact email
         description: Shown on the public website so visitors can contact Ravello.
         type: string
-      - name: mailerLiteAccountId
-        label: MailerLite account ID
-        description: Public account ID from the MailerLite universal embed snippet.
-        type: string
-      - name: mailerLiteFormId
-        label: MailerLite form ID
-        description: Public short form ID from the embedded form HTML snippet.
-        type: string
-      - name: mailerLiteSignupUrl
-        label: Hosted mailing-list signup URL
-        description: Optional MailerLite hosted signup page, used if the embedded form is unavailable.
-        type: string

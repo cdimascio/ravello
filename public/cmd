@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Ravello management</title>
+<style>body{margin:0;background:#141211;color:#eee7df;font:16px/1.6 system-ui,sans-serif}main{max-width:660px;margin:auto;padding:40px 22px}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:42px}a{color:#e5b791}section{border:1px solid #40352f;border-radius:10px;padding:20px;margin:18px 0;background:#1c1816}h2{margin:0 0 6px}p{color:#c8beb5;margin:6px 0 12px}small{color:#a99e94}a:focus-visible{outline:2px solid #e5b791;outline-offset:4px}</style></head>
+<body><main><a href="/">← ravello</a><h1>Site management</h1><small>Use your provider account to sign in.</small>
+<section><h2>Pages CMS</h2><p>Edit shows and artist details.</p><a href="https://app.pagescms.org/github/cdimascio/ravello/main" rel="noreferrer">Open Ravello in Pages CMS ↗</a></section>
+<section><h2>Mailing list</h2><p>Add consenting subscribers, remove them, and export your list.</p><a href="/cmd-mailing.html" rel="noreferrer">Manage subscribers ↗</a></section>
+</main></body></html>

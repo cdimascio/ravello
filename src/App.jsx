@@ -38,36 +38,48 @@ function ShowCalendar({ month, setMonth, events, onSelect }) {
   </div>;
 }
 
-function NewsletterSignup({ site }) {
-  const accountId = site.mailerLiteAccountId?.trim();
-  const formId = site.mailerLiteFormId?.trim();
-  let signupUrl = '';
-  try {
-    const url = new URL(site.mailerLiteSignupUrl || '');
-    if (url.protocol === 'https:') signupUrl = url.href;
-  } catch { /* No hosted signup URL configured. */ }
-
+function NewsletterSignup() {
+  const [apiUrl, setApiUrl] = useState('');
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!accountId || !formId) return;
-    const win = window;
-    if (!win.ml) {
-      win.ml = function () { (win.ml.q = win.ml.q || []).push(arguments); };
-      const script = document.createElement('script');
-      script.src = 'https://assets.mailerlite.com/js/universal.js';
-      script.async = true;
-      script.dataset.ravelloMailerLite = 'true';
-      document.head.appendChild(script);
-    }
-    win.ml('account', accountId);
-  }, [accountId, formId]);
-
+    const controller = new AbortController();
+    fetch('/mailing-config.json', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(config => { if (config?.apiUrl?.startsWith('https://')) setApiUrl(config.apiUrl); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  async function subscribe(event) {
+    event.preventDefault();
+    if (!apiUrl || busy) return;
+    setBusy(true); setMessage('');
+    try {
+      const response = await fetch(apiUrl + '/subscribe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, consent, website }),
+      });
+      if (!response.ok) throw Error();
+      setEmail(''); setConsent(false); setWebsite('');
+      setMessage('Thanks! Your signup has been received.');
+    } catch { setMessage('Could not sign you up. Please try again.'); }
+    finally { setBusy(false); }
+  }
   return <section className="newsletter-section" id="updates">
-    <div className="newsletter-copy"><p className="eyebrow">LETTERS FROM RAVELLO</p><h2>A little noise in your inbox.</h2><p>New music, upcoming shows, and the occasional note from the road. No noise for noise’s sake.</p><span className="newsletter-consent">Occasional emails only. Unsubscribe whenever you like.</span></div>
+    <div className="newsletter-copy"><p className="eyebrow">LETTERS FROM RAVELLO</p><h2>A little noise in your inbox.</h2><p>New music, upcoming shows, and the occasional note from the road.</p><span className="newsletter-consent">Occasional emails only. Unsubscribe whenever you like.</span></div>
     <div className="newsletter-form-wrap">
-      {accountId && formId && <div className="ml-embedded" data-form={formId} aria-label="Join the Ravello mailing list" />}
-      {signupUrl && <a className="newsletter-signup-link" href={signupUrl}>Join the mailing list <ArrowUpRight size={14}/></a>}
-      {!accountId && !signupUrl && <div className="newsletter-not-configured"><span>♫</span><p>Mailing list signup will appear here once it’s connected.</p></div>}
-      {(accountId && formId || signupUrl) && <p className="newsletter-privacy">By signing up, you agree to receive updates. <a href="/privacy.html">Privacy</a></p>}
+      <form className="signup-form" onSubmit={subscribe}>
+        <label htmlFor="signup-email">Email address</label>
+        <input id="signup-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
+        <div className="signup-honeypot" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label></div>
+        <label className="signup-consent"><input type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to receive occasional emails from ravello.</label>
+        <button type="submit" disabled={!apiUrl || busy}>{busy ? 'Signing up…' : 'Sign me up'}</button>
+        <p className="newsletter-privacy"><a href="/privacy.html">Privacy</a></p>
+        <p role="status">{message}</p>
+      </form>
     </div>
   </section>;
 }
@@ -104,7 +116,7 @@ export default function App() {
         <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
       </section>
 
-      <NewsletterSignup site={site}/>
+      <NewsletterSignup/>
 
       <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="contact-copy"><p className="eyebrow">GET IN TOUCH</p><h2 id="contact-title">Let’s talk.</h2><p>For bookings, collaborations, or just to say hello.</p></div><div className="contact-action">{site.contactEmail ? <a className="contact-email" href={`mailto:${site.contactEmail}`}>{site.contactEmail} <ArrowUpRight size={16}/></a> : <p className="contact-empty">Add a public contact email in Pages CMS under Artist profile and links.</p>}</div></section>
 

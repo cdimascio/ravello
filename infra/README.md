@@ -46,3 +46,16 @@ The public site is `https://ravello.rocks`; the tuner is `https://ravello.rocks/
 The Stringline tuner lives in `cdimascio/guitar-tuner-web` and has its own private bucket. Set `tunerBucketName` to that bucket's `SiteBucketName` output when deploying this stack. The distribution routes both `/tuner` and `/tuner/*` to that bucket. A CloudFront Function strips the path prefix and sends extensionless routes to the tuner's `index.html`.
 
 The tuner repository's stack grants the Ravello distribution read access to the bucket and cache invalidation permission to the tuner deployment role. Its Vite base path is `/tuner/`, so scripts, styles, and the favicon load beneath the URL prefix.
+
+## Mailing list
+
+`RavelloMailingStack` provisions the private subscriber table, Lambda, HTTP API and Cognito user pool. Deploy it separately using the same context values as the site stack:
+
+```sh
+AWS_PROFILE=cdimascio-aws npx cdk deploy RavelloMailingStack \
+  -c hostedZoneId=Z01626543JBTWN6K1D0EL \
+  -c tunerBucketName=stringlinesitestack-sitebucket397a1860-b9pqlnkpa5jg \
+  -c githubOidcProviderArn=arn:aws:iam::128514618271:oidc-provider/token.actions.githubusercontent.com
+```
+
+Set `public/mailing-config.json` to the stack outputs `ApiUrl`, `ClientId`, and `AuthDomain` after a new deployment. The configuration contains public identifiers only. Create administrator users in Cognito. The pool disallows public self-registration. Subscriber signups use single opt-in and exports contain private unsubscribe links.

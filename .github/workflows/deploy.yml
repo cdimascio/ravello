@@ -47,12 +47,20 @@ jobs:
             --exclude "favicon.svg" \
             --exclude "tech-blog" \
             --exclude "tech-blog/*" \
+            --exclude "mailing-config.json" \
+            --exclude "cmd-mailing.html" \
+            --exclude "mailing-admin.js" \
+            --exclude "unsubscribe.html" \
+            --exclude "unsubscribe.js" \
             --exclude "cmd" \
             --exclude "privacy.html" \
             --exclude "ads.txt" \
             --exclude "robots.txt" \
             --exclude "sitemap.xml" \
             --cache-control "public,max-age=31536000,immutable"
+          for file in mailing-config.json cmd-mailing.html mailing-admin.js unsubscribe.html unsubscribe.js; do
+            aws s3 cp "dist/$file" "s3://${SITE_BUCKET_NAME}/$file" --cache-control "no-cache"
+          done
           aws s3 cp dist/cmd "s3://${SITE_BUCKET_NAME}/cmd" --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           aws s3 cp dist/privacy.html "s3://${SITE_BUCKET_NAME}/privacy.html" --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           aws s3 cp dist/ads.txt "s3://${SITE_BUCKET_NAME}/ads.txt" --content-type "text/plain" --cache-control "no-cache"
