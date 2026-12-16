@@ -1,8 +1,9 @@
 {
   "date": "2026-12-16",
   "venue": "Ward 4",
-  "city": "Newtom",
+  "city": "Newton",
   "region": "MA",
   "time": "7-9pm",
-  "isCancelled": false
+  "isCancelled": false,
+  "slug": "2026-12-16-ward-4-newton"
 }

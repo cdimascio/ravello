@@ -33,6 +33,17 @@ content:
         type: string
       - name: time
         type: string
+      - name: slug
+        label: Show URL slug
+        description: Optional lowercase URL name. Keep it unchanged after publishing.
+        type: string
+      - name: title
+        label: Show title
+        description: Optional, such as Open mic or Acoustic set.
+        type: string
+      - name: description
+        label: Show description
+        type: text
       - name: ticketUrl
         label: Ticket link
         type: string

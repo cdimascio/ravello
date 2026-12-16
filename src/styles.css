@@ -44,3 +44,7 @@
 
 /* Keep the performer’s head in frame when cropping the portrait stage photo. */
 .theatrical-photo img{object-position:center 18%}
+
+.show-details h3 a:hover,.selected-show h3 a:hover,.hero-index a:hover,.calendar-footnote a:hover{text-decoration:underline;color:var(--accent-soft)}
+.hero-index a{display:flex;flex-direction:column;gap:5px}.hero-index a em{color:var(--accent-soft)}
+.music-direct{margin:12px 0}.music-direct a,.calendar-footnote a{color:var(--accent-soft)}.music-direct a{display:inline-flex;align-items:center;gap:6px;font-size:13px}

@@ -75,6 +75,12 @@ export class RavelloSiteStack extends cdk.Stack {
           if (uri === '/tech' || (uri.indexOf('/tech/') === 0 && uri.slice(-1) !== '/' && uri.split('/').pop().indexOf('.') === -1)) {
             return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
           }
+          if (uri === '/shows' || (uri.indexOf('/shows/') === 0 && uri.slice(-1) !== '/' && uri.split('/').pop().indexOf('.') === -1)) {
+            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
+          }
+          if (uri.indexOf('/shows/') === 0 && uri.slice(-1) === '/') {
+            request.uri = uri + 'index.html';
+          }
           if (uri.indexOf('/tech/') === 0 && uri.slice(-1) === '/') {
             request.uri = uri + 'index.html';
           }

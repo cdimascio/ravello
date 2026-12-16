@@ -6,7 +6,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6367911?feature_id=1470230&occurrence_id=746003855&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2025-12-16-the-bebop-boston"
   },
   {
     "date": "2025-12-20",
@@ -15,7 +16,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6367918?feature_id=1470230&occurrence_id=746003864&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2025-12-20-aloft-hotels-lexington"
   },
   {
     "date": "2026-01-28",
@@ -24,7 +26,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6436887?feature_id=1470230&occurrence_id=751683717&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-01-28-ward4-newton"
   },
   {
     "date": "2026-02-06",
@@ -33,7 +36,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6436896?feature_id=1470230&occurrence_id=751683726&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-02-06-sam-adams-brewery-jamaica-plain"
   },
   {
     "date": "2026-03-01",
@@ -42,7 +46,8 @@
     "region": "MA",
     "time": "5:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6491325?feature_id=1470230&occurrence_id=755760430&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-03-01-magic-room-norwood"
   },
   {
     "date": "2026-03-06",
@@ -51,7 +56,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6491328?feature_id=1470230&occurrence_id=755760432&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-03-06-sam-adams-brewery-jamaica-plain"
   },
   {
     "date": "2026-03-25",
@@ -60,7 +66,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6547922?feature_id=1470230&occurrence_id=760630714&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-03-25-ward4-newton"
   },
   {
     "date": "2026-03-29",
@@ -69,7 +76,8 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6547919?feature_id=1470230&occurrence_id=760630711&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-03-29-magic-room-norwood"
   },
   {
     "date": "2026-04-08",
@@ -78,6 +86,16 @@
     "region": "MA",
     "time": "7:00 PM",
     "ticketUrl": "https://ravello.rocks/go/events/6547917?feature_id=1470230&occurrence_id=760630709&popup=1",
-    "isCancelled": false
+    "isCancelled": false,
+    "slug": "2026-04-08-the-fallout-shelter-norwood"
+  },
+  {
+    "date": "2026-12-16",
+    "venue": "Ward 4",
+    "city": "Newton",
+    "region": "MA",
+    "time": "7-9pm",
+    "isCancelled": false,
+    "slug": "2026-12-16-ward-4-newton"
   }
 ]

@@ -1,8 +1,9 @@
 import site from '../../content/site.json';
+import { showSlug } from './show-seo.js';
 
 const showModules = import.meta.glob('../../content/shows/*.json', { eager: true, import: 'default' });
 
-export const shows = Object.values(showModules).sort((a, b) => a.date.localeCompare(b.date));
+export const shows = Object.entries(showModules).map(([filename, show]) => ({ ...show, slug: showSlug(show, filename) })).sort((a, b) => a.date.localeCompare(b.date));
 export { site };
 
 export function youtubeEmbedUrl(value) {

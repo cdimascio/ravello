@@ -3,3 +3,6 @@ dist/
 .DS_Store
 infra/node_modules/
 infra/cdk.out/
+
+# Generated show pages
+public/shows/

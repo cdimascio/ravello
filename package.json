@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/build-show-feed.mjs && vite",
     "build": "node scripts/build-show-feed.mjs && vite build",
     "preview": "vite preview"
   },
