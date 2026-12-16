@@ -47,9 +47,11 @@ jobs:
             --exclude "favicon.svg" \
             --exclude "tech-blog" \
             --exclude "tech-blog/*" \
+            --exclude "ads.txt" \
             --exclude "robots.txt" \
             --exclude "sitemap.xml" \
             --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/ads.txt "s3://${SITE_BUCKET_NAME}/ads.txt" --content-type "text/plain" --cache-control "no-cache"
           aws s3 cp dist/robots.txt "s3://${SITE_BUCKET_NAME}/robots.txt" --content-type "text/plain" --cache-control "no-cache"
           aws s3 cp dist/sitemap.xml "s3://${SITE_BUCKET_NAME}/sitemap.xml" --content-type "application/xml" --cache-control "no-cache"
           aws s3 cp dist/index.html "s3://${SITE_BUCKET_NAME}/index.html" \
