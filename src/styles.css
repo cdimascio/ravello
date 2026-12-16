@@ -43,4 +43,4 @@
 @media(min-width:1000px){.hero-copy .hero-subtitle{white-space:nowrap}}
 
 /* Keep the performer’s head in frame when cropping the portrait stage photo. */
-.theatrical-photo img{object-position:center 10%}
+.theatrical-photo img{object-position:center 18%}
