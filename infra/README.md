@@ -43,7 +43,7 @@ The public site is `https://ravello.rocks`; the tuner is `https://ravello.rocks/
 
 ## Serving the tuner at /tuner/
 
-The Stringline tuner lives in `cdimascio/guitar-tuner-web` and has its own private bucket. Set `tunerBucketName` to that bucket's `SiteBucketName` output when deploying this stack. The distribution routes both `/tuner` and `/tuner/*` to that bucket. A CloudFront Function strips the path prefix and sends extensionless routes to the tuner's `index.html`.
+The Stringline tuner lives in `cdimascio/guitar-tuner-web` and has its own private bucket. Set `tunerBucketName` to that bucket's `SiteBucketName` output when deploying this stack. The distribution routes both `/tuner` and `/tuner/*` to that bucket. The tuner workflow publishes under the `tuner/` prefix in that bucket. CloudFront maps only `/tuner` and `/tuner/` to `/tuner/index.html`. Keep the prefix to prevent cache collisions with the artist site. Missing objects on either site return HTTP 404 with the artist bucket’s `/404.html` page.
 
 The tuner repository's stack grants the Ravello distribution read access to the bucket and cache invalidation permission to the tuner deployment role. Its Vite base path is `/tuner/`, so scripts, styles, and the favicon load beneath the URL prefix.
 

@@ -58,13 +58,14 @@ jobs:
             --exclude "unsubscribe.html" \
             --exclude "unsubscribe.js" \
             --exclude "cmd" \
+            --exclude "404.html" \
             --exclude "privacy.html" \
             --exclude "ads.txt" \
             --exclude "robots.txt" \
             --exclude "sitemap.xml" \
             --cache-control "public,max-age=31536000,immutable"
           aws s3 sync dist/shows/ "s3://$SITE_BUCKET_NAME/shows/" --delete --cache-control "no-cache"
-          for file in mailing-config.json cmd-mailing.html mailing-admin.js newsletter-template.js markdown-it.js unsubscribe.html unsubscribe.js; do
+          for file in 404.html mailing-config.json cmd-mailing.html mailing-admin.js newsletter-template.js markdown-it.js unsubscribe.html unsubscribe.js; do
             aws s3 cp "dist/$file" "s3://${SITE_BUCKET_NAME}/$file" --cache-control "no-cache"
           done
           aws s3 cp dist/cmd "s3://${SITE_BUCKET_NAME}/cmd" --content-type "text/html; charset=utf-8" --cache-control "no-cache"

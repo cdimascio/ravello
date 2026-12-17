@@ -48,11 +48,8 @@ export class RavelloSiteStack extends cdk.Stack {
           var request = event.request;
           var uri = request.uri;
           if (uri === '/tuner' || uri === '/tuner/') {
-            request.uri = '/index.html';
-          } else if (uri.indexOf('/tuner/') === 0) {
-            var rest = uri.slice('/tuner'.length);
-            // SPA fallback: extensionless paths are client routes.
-            request.uri = rest.indexOf('.') === -1 ? '/index.html' : rest;
+            // Keep the prefix in the cache key and S3 key for both tuner entry points.
+            request.uri = '/tuner/index.html';
           }
           return request;
         }
@@ -104,8 +101,8 @@ export class RavelloSiteStack extends cdk.Stack {
         }],
       },
       errorResponses: [
-        { httpStatus: 403, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(5) },
-        { httpStatus: 404, responseHttpStatus: 200, responsePagePath: '/index.html', ttl: cdk.Duration.minutes(5) },
+        { httpStatus: 403, responseHttpStatus: 404, responsePagePath: '/404.html', ttl: cdk.Duration.seconds(10) },
+        { httpStatus: 404, responseHttpStatus: 404, responsePagePath: '/404.html', ttl: cdk.Duration.seconds(10) },
       ],
       comment: 'Ravello static artist site',
       additionalBehaviors: {
