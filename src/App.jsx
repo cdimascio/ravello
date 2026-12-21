@@ -8,10 +8,10 @@ const dateAtNoon = (value) => new Date(`${value}T12:00:00`);
 const startOfToday = () => { const date = new Date(); date.setHours(0, 0, 0, 0); return date; };
 const longDate = (value) => dateAtNoon(value).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
-function VenueLocation({ show }) {
+function VenueLocation({ show, className = "show-location" }) {
   const city = [show.city, show.region].filter(Boolean).join(', ');
   const query = [show.venue, show.address, city].filter(Boolean).join(', ');
-  return <a className="show-location" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">
+  return <a className={className} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">
     <MapPin size={14}/><span>{[show.address, city].filter(Boolean).join(' · ') || show.venue}</span><ArrowUpRight size={12}/>
   </a>;
 }
@@ -107,7 +107,7 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy"><p className="eyebrow hero-kicker">SINGER-SONGWRITER · BOSTON</p><h1>{site.artistName.toLowerCase()}<span className="hero-period">.</span></h1><p className="hero-subtitle">{site.tagline}</p><p className="hero-description">Songs that stay after the room goes quiet.</p><div className="hero-actions"><a href="#music" className="button-primary"><Play size={15} fill="currentColor"/> Hear the music</a><a href="#shows" className="text-link">Find a show <ArrowDownRight size={15}/></a></div></div>
         <figure className="portrait-frame"><img className="hero-photo" src="/images/hero-ravello.png" alt="Ravello performing with an acoustic guitar under warm stage lights"/><figcaption className="frame-index">RAVELLO · LIVE</figcaption></figure>
-        <div className="hero-index">{nextShow ? <><span>NEXT UP</span><a href={showPath(nextShow)}><strong>{longDate(nextShow.date)}</strong><em>{nextShow.venue} · {nextShow.city} ↗</em></a></> : <><span>LIVE DATES</span><strong>No upcoming shows.</strong><a href="#updates"><em>Get notified of new dates ↗</em></a></>}</div>
+        <div className="hero-index">{nextShow ? <><span>NEXT UP</span><a href={showPath(nextShow)}><strong>{longDate(nextShow.date)}</strong><em>{nextShow.venue} ↗</em></a><VenueLocation show={nextShow} className="show-location hero-location"/></> : <><span>LIVE DATES</span><strong>No upcoming shows.</strong><a href="#updates"><em>Get notified of new dates ↗</em></a></>}</div>
       </section>
 
       <section className="section music-section" id="music"><div className="section-heading"><div><p className="eyebrow">LISTEN & WATCH</p><h2>Music</h2></div><span className="section-note">LISTEN TO RAVELLO</span></div>
