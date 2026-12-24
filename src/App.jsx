@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Play, Ticket } from 'lucide-react';
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket } from 'lucide-react';
 import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
 import { showPath, safeWebUrl } from './lib/show-seo.js';
 
@@ -98,10 +98,12 @@ export default function App() {
   const upcoming = shows.filter((show) => !show.isCancelled && dateAtNoon(show.date) >= startOfToday());
   const spotifyUrl = spotifyEmbedUrl(site.spotifyUrl);
   const youtubeUrl = youtubeEmbedUrl(site.youtubeUrl);
+  const instagramUrl = safeWebUrl(site.instagramUrl);
+  const facebookUrl = safeWebUrl(site.facebookUrl);
   const nextShow = upcoming[0];
 
   return <div className="site-shell">
-    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Mailing list</a><a href="#about">About</a><a href="#contact">Contact</a></nav><a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></header>
+    <header className="site-header"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><nav aria-label="Main navigation"><a href="#music">Music</a><a href="#shows">Shows</a><a href="#updates">Mailing list</a><a href="#about">About</a><a href="#contact">Contact</a></nav><div className="header-actions">{instagramUrl && <a className="header-instagram" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={18}/></a>}<a className="header-cta" href="#shows">See live <ArrowUpRight size={14}/></a></div></header>
 
     <main id="home">
       <section className="hero">
@@ -140,6 +142,6 @@ export default function App() {
 
       <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a><span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a>{instagramUrl && <a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={13}/> Instagram</a>}{facebookUrl && <a className="footer-facebook" href={facebookUrl} target="_blank" rel="noreferrer"><Facebook size={13}/> Facebook</a>}<span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;
 }
