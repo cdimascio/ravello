@@ -3,6 +3,7 @@ import { showSlug, showPath, showStart, displayShowDate, safeWebUrl } from '../s
 
 const root = new URL('../', import.meta.url);
 const directory = new URL('content/shows/', root);
+const site = JSON.parse(await readFile(new URL('content/site.json', root), 'utf8'));
 const files = (await readdir(directory)).filter(name => name.endsWith('.json'));
 const shows = await Promise.all(files.map(async filename => {
   const show = JSON.parse(await readFile(new URL(filename, directory), 'utf8'));
@@ -22,18 +23,21 @@ await rm(output, {recursive:true, force:true});
 await mkdir(output, {recursive:true});
 const titleFor = s => s.title ? 'Ravello · ' + s.title : 'Ravello live at ' + s.venue;
 const locationFor = s => [s.venue, s.address, s.city, s.region].filter(Boolean).join(', ');
-const analytics = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-T73CLFKBMC"></script>' +
-  '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-T73CLFKBMC",{allow_google_signals:false,allow_ad_personalization_signals:false});</script>';
-const css = '*{box-sizing:border-box}body{margin:0;background:#11100f;color:#eeeae4;font:16px/1.65 system-ui,sans-serif}main,header,footer{max-width:860px;margin:auto;padding:20px 24px}header,footer{border-bottom:1px solid #37312e}header,nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header nav{margin-left:auto}a{color:#efd0b7;text-decoration:none}a:hover{text-decoration:underline}.brand,h1,h2{font-family:Georgia,serif}.brand{font-size:28px;color:#eeeae4;letter-spacing:-2px}.brand span{color:#d9916e}main{padding-top:55px;padding-bottom:60px}h1{font-size:clamp(38px,7vw,68px);line-height:1.07;font-weight:500;letter-spacing:-.045em;margin:12px 0 20px}.eyebrow{color:#d9916e;font-size:11px;letter-spacing:.16em;text-transform:uppercase}.card{border:1px solid #37312e;background:#191716;padding:22px;margin:24px 0}.muted{color:#aaa29b}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}.button{display:inline-block;background:#d9916e;color:#211814;padding:10px 16px;font-weight:650}li{margin:12px 0}footer{border-top:1px solid #37312e;border-bottom:0;color:#aaa29b}';
+const pageTemplate = await readFile(new URL('show-template.html', import.meta.url), 'utf8');
 function layout(title, description, path, body, schema) {
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    analytics + '<title>' + esc(title) + ' | ravello</title><meta name="description" content="' + esc(description) + '">' +
-    '<link rel="canonical" href="' + origin + path + '"><meta property="og:type" content="website"><meta property="og:title" content="' + esc(title) +
-    '"><meta property="og:description" content="' + esc(description) + '"><meta property="og:url" content="' + origin + path +
-    '"><meta property="og:image" content="' + origin + '/images/hero-ravello.png"><style>' + css + '</style>' +
-    (schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,'\\u003c') + '</script>' : '') +
-    '</head><body><header><a class="brand" href="/">ravello<span>.</span></a><nav><a href="/#music">Music</a><a href="/shows/">Shows</a><a href="/#updates">Mailing list</a></nav></header><main>' +
-    body + '</main><footer><a href="/">Ravello</a> · <a href="/privacy.html">Privacy</a></footer></body></html>';
+  const schemaMarkup = schema
+    ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,'\\u003c') + '</script>'
+    : '';
+  return pageTemplate
+    .replaceAll('{{title}}', esc(title))
+    .replaceAll('{{description}}', esc(description))
+    .replaceAll('{{canonical}}', esc(origin + path))
+    .replaceAll('{{instagramUrl}}', esc(site.instagramUrl))
+    .replaceAll('{{youtubeUrl}}', esc(site.youtubeUrl))
+    .replaceAll('{{facebookUrl}}', esc(site.facebookUrl))
+    .replaceAll('{{year}}', String(new Date().getFullYear()))
+    .replaceAll('{{schema}}', schemaMarkup)
+    .replaceAll('{{body}}', body);
 }
 for (const s of shows) {
   const path = showPath(s), title = titleFor(s), date = displayShowDate(s.date);
@@ -53,9 +57,9 @@ for (const s of shows) {
   const body = '<p class="eyebrow"><a href="/shows/">Live shows</a> / ' + (s.isCancelled ? 'Cancelled' : 'Show details') +
     '</p><h1>' + esc(title) + '</h1><p class="muted">' + esc(description) + '</p><section class="card"><h2>' + esc(date) +
     '</h2><p>' + esc(s.time || 'Time to be announced') + '</p><h2>' + esc(s.venue) + '</h2><p>' + esc([s.address,s.city,s.region].filter(Boolean).join(', ')) +
-    '</p><div class="actions"><a class="button" href="' + esc(maps) + '">Directions</a>' +
+    '</p><div class="actions"><a class="button" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
     (tickets && !s.isCancelled ? '<a class="button" href="' + esc(tickets) + '">Event / tickets ↗</a>' : '') +
-    '</div></section><div class="actions"><a href="/#music">Hear Ravello</a><a href="/#updates">Join the mailing list</a></div>';
+    '</div></section>';
   const dir = new URL(s.slug + '/', output);
   await mkdir(dir, {recursive:true});
   await writeFile(new URL('index.html', dir), layout(title,description,path,body,schema));

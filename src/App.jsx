@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket } from 'lucide-react';
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket, Youtube } from 'lucide-react';
 import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
 import { showPath, safeWebUrl } from './lib/show-seo.js';
 
@@ -25,7 +25,7 @@ function ShowCard({ show }) {
   </article>;
 }
 
-function ShowCalendar({ month, setMonth, events, onSelect }) {
+function ShowCalendar({ month, setMonth, events }) {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstWeekday = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
@@ -42,7 +42,7 @@ function ShowCalendar({ month, setMonth, events, onSelect }) {
     <div className="calendar-head"><button aria-label="Previous month" onClick={() => moveMonth(-1)}><ArrowLeft size={17}/></button><h3>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3><button aria-label="Next month" onClick={() => moveMonth(1)}><ArrowRight size={17}/></button></div>
     <div className="calendar-grid calendar-weekdays">{weekdayNames.map((day) => <span key={day}>{day}</span>)}</div>
     <div className="calendar-grid">{cells.map((day, index) => <div className={`calendar-day ${day && eventsByDay.has(day) ? 'has-show' : ''}`} key={`${day || 'blank'}-${index}`}>
-      {day && <><span>{day}</span>{(eventsByDay.get(day) || []).map((event) => <button className="calendar-event" key={event.id || `${event.date}-${event.venue}`} onClick={() => onSelect(event)} title={`${event.venue}, ${event.city}`}>{event.venue}</button>)}</>}
+      {day && <><span>{day}</span>{(eventsByDay.get(day) || []).map((event) => <a className="calendar-event" key={event.id || `${event.date}-${event.venue}`} href={showPath(event)} title={`${event.venue}, ${event.city}`}>{event.venue}</a>)}</>}
     </div>)}</div>
   </div>;
 }
@@ -94,7 +94,30 @@ function NewsletterSignup() {
 export default function App() {
   const [showView, setShowView] = useState('list');
   const [month, setMonth] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
-  const [selectedShow, setSelectedShow] = useState(null);
+  useEffect(() => {
+    let firstFrame;
+    let secondFrame;
+    const scrollToHash = () => {
+      if (!window.location.hash) return;
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+      firstFrame = requestAnimationFrame(() => {
+        secondFrame = requestAnimationFrame(() => {
+          const id = decodeURIComponent(window.location.hash.slice(1));
+          document.getElementById(id)?.scrollIntoView();
+        });
+      });
+    };
+    scrollToHash();
+    window.addEventListener('hashchange', scrollToHash);
+    window.addEventListener('load', scrollToHash);
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+      window.removeEventListener('hashchange', scrollToHash);
+      window.removeEventListener('load', scrollToHash);
+    };
+  }, []);
   const upcoming = shows.filter((show) => !show.isCancelled && dateAtNoon(show.date) >= startOfToday());
   const spotifyUrl = spotifyEmbedUrl(site.spotifyUrl);
   const youtubeUrl = youtubeEmbedUrl(site.youtubeUrl);
@@ -132,8 +155,8 @@ export default function App() {
       </section>
 
       <section className="section shows-section" id="shows"><div className="section-heading"><div><p className="eyebrow">ON THE ROAD</p><h2>Upcoming shows</h2></div><div className="view-switch" role="group" aria-label="Show display"><button aria-pressed={showView === 'list'} onClick={() => setShowView('list')}>List</button><button aria-pressed={showView === 'calendar'} onClick={() => setShowView('calendar')}><CalendarDays size={14}/> Calendar</button></div></div>
-        {showView === 'calendar' ? <><ShowCalendar month={month} setMonth={setMonth} events={shows.filter(show => !show.isCancelled)} onSelect={setSelectedShow}/>{selectedShow && <div className="selected-show"><p className="eyebrow">{longDate(selectedShow.date)}{selectedShow.time ? ` · ${selectedShow.time}` : ''}</p><h3><a href={showPath(selectedShow)}>{selectedShow.venue}</a></h3><VenueLocation show={selectedShow}/>{selectedShow.ticketUrl && <a className="ticket-link" href={selectedShow.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={15}/> Tickets <ArrowUpRight size={13}/></a>}</div>}</> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
-        <p className="calendar-footnote"><a href="/shows/">Browse all shows ↗</a> · {upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
+        {showView === 'calendar' ? <ShowCalendar month={month} setMonth={setMonth} events={shows.filter(show => !show.isCancelled)}/> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
+        <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
       </section>
 
       <NewsletterSignup/>
@@ -142,6 +165,6 @@ export default function App() {
 
       <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={12}/></a>{instagramUrl && <a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={13}/> Instagram</a>}{facebookUrl && <a className="footer-facebook" href={facebookUrl} target="_blank" rel="noreferrer"><Facebook size={13}/> Facebook</a>}<span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer"><Youtube size={13}/> Watch on YouTube</a>{instagramUrl && <a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={13}/> Instagram</a>}{facebookUrl && <a className="footer-facebook" href={facebookUrl} target="_blank" rel="noreferrer"><Facebook size={13}/> Facebook</a>}<span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;
 }

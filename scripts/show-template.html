@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-T73CLFKBMC"></script>
+  <script>
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js',new Date());
+    gtag('config','G-T73CLFKBMC',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  </script>
+  <title>{{title}} | ravello</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="https://ravello.rocks/images/hero-ravello.png">
+  <link rel="stylesheet" href="/shows.css">
+  {{schema}}
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/">ravello<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#music">Music</a>
+        <a href="/#shows">Shows</a>
+        <a href="/#updates">Mailing list</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-instagram" href="{{instagramUrl}}" target="_blank" rel="noreferrer" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a class="header-cta" href="/#shows">See live ↗</a>
+      </div>
+    </header>
+
+    <main class="static-main">
+      {{body}}
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark" href="/">ravello<span>.</span></a>
+      <span>INDEPENDENT BY NATURE.</span>
+      <a href="/tuner/">Guitar tuner</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="{{youtubeUrl}}" target="_blank" rel="noreferrer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12c0-3-.3-5-.8-5.8-.5-.9-1.2-1.5-2.1-1.7C17.9 4 12 4 12 4s-5.9 0-8.1.5c-.9.2-1.6.8-2.1 1.7C1.3 7 1 9 1 12s.3 5 .8 5.8c.5.9 1.2 1.5 2.1 1.7C6.1 20 12 20 12 20s5.9 0 8.1-.5c.9-.2 1.6-.8 2.1-1.7.5-.8.8-2.8.8-5.8zM10 16V8l6 4-6 4z"/></svg>
+        Watch on YouTube
+      </a>
+      <a class="footer-instagram" href="{{instagramUrl}}" target="_blank" rel="noreferrer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        Instagram
+      </a>
+      <a href="{{facebookUrl}}" target="_blank" rel="noreferrer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1z"/></svg>
+        Facebook
+      </a>
+      <span>© {{year}} ravello</span>
+    </footer>
+  </div>
+</body>
+</html>
