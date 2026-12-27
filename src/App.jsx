@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket, Youtube } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket, X, Youtube } from 'lucide-react';
 import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
 import { showPath, safeWebUrl } from './lib/show-seo.js';
 
@@ -25,7 +25,104 @@ function ShowCard({ show }) {
   </article>;
 }
 
+function ShowPreview({ selection, mobile, onDismiss, onNavigate }) {
+  const { anchor, items } = selection;
+  const dialog = useRef(null);
+  const touchStart = useRef(null);
+
+  useLayoutEffect(() => {
+    const card = dialog.current;
+    if (mobile) card.showModal();
+    else card.show();
+    const position = () => {
+      const rect = anchor.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        onDismiss();
+        return;
+      }
+      const gap = 12;
+      const width = card.offsetWidth;
+      const height = card.offsetHeight;
+      const right = rect.right + gap;
+      const left = rect.left - width - gap;
+      const maxLeft = window.innerWidth - width - gap;
+      const maxTop = window.innerHeight - height - gap;
+      let x = right <= maxLeft ? right : left;
+      let y = rect.top;
+      if (x < gap) {
+        // Center above or below the date when neither side has room.
+        x = (rect.left + rect.right - width) / 2;
+        y = rect.bottom + gap <= maxTop ? rect.bottom + gap : rect.top - height - gap;
+      }
+      card.style.left = Math.max(gap, Math.min(x, maxLeft)) + 'px';
+      card.style.top = Math.max(gap, Math.min(y, maxTop)) + 'px';
+    };
+    const outside = (event) => {
+      if (!card.contains(event.target) && !anchor.contains(event.target)) onDismiss();
+    };
+    const escape = (event) => {
+      if (event.key === 'Escape') onDismiss();
+    };
+    if (!mobile) {
+      position();
+      window.addEventListener('resize', position);
+      window.addEventListener('scroll', position);
+      document.addEventListener('pointerdown', outside);
+      document.addEventListener('focusin', outside);
+      document.addEventListener('keydown', escape);
+    }
+    return () => {
+      window.removeEventListener('resize', position);
+      window.removeEventListener('scroll', position);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+      card.close();
+    };
+  }, [anchor, mobile, onDismiss]);
+
+  return <dialog ref={dialog} className="show-preview" aria-label="Show preview"
+    onCancel={onDismiss} onClick={event => { if (event.target === event.currentTarget) onDismiss(); }}
+    onTouchStart={event => { touchStart.current = event.currentTarget.scrollTop <= 0 ? event.touches[0].clientY : null; }}
+    onTouchEnd={event => {
+      if (mobile && touchStart.current !== null && event.changedTouches[0].clientY - touchStart.current > 65) onDismiss();
+    }}>
+    <div className="preview-body">
+      <button className="preview-close" aria-label="Close preview" onClick={onDismiss}><X size={20}/></button>
+      {items.map(show => <article key={show.slug}>
+        <p className="eyebrow">{longDate(show.date)}</p>
+        <h3><a href={showPath(show)} onClick={onNavigate}>{show.venue}</a></h3>
+        {show.time && <p className="preview-time">{show.time}</p>}
+        <VenueLocation show={show}/>
+        <div className="preview-actions">
+          {show.ticketUrl && <a className="button-primary" href={show.ticketUrl} target="_blank" rel="noreferrer"><Ticket size={16}/> Get tickets <ArrowUpRight size={14}/></a>}
+          <a href={showPath(show)} onClick={onNavigate}>Full details <ArrowRight size={15}/></a>
+        </div>
+      </article>)}
+    </div>
+  </dialog>;
+}
+
 function ShowCalendar({ month, setMonth, events }) {
+  const [selection, setSelection] = useState(null);
+  const [compact] = useState(() => window.matchMedia('(max-width: 700px)'));
+  const [mobile, setMobile] = useState(compact.matches);
+  const dismiss = useCallback(() => setSelection(null), []);
+  useEffect(() => {
+    const change = () => {
+      dismiss();
+      setMobile(compact.matches);
+    };
+    compact.addEventListener('change', change);
+    return () => compact.removeEventListener('change', change);
+  }, [compact, dismiss]);
+
+  function rememberCalendar(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    history.replaceState({ ...history.state, calendar: { month: month.getTime(), y: window.scrollY } }, '');
+    dismiss();
+  }
+
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstWeekday = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
@@ -37,13 +134,37 @@ function ShowCalendar({ month, setMonth, events }) {
     if (date.getFullYear() === year && date.getMonth() === monthIndex && !event.isCancelled) map.set(date.getDate(), [...(map.get(date.getDate()) || []), event]);
     return map;
   }, new Map()), [events, year, monthIndex]);
-  const moveMonth = (delta) => setMonth(new Date(year, monthIndex + delta, 1));
+  function moveMonth(delta) {
+    dismiss();
+    setMonth(new Date(year, monthIndex + delta, 1));
+  }
+
+  function trigger(items, label) {
+    const selected = selection?.items[0].slug === items[0].slug;
+    return <button key={items[0].slug} className="calendar-event" aria-haspopup="dialog" aria-expanded={selected}
+      aria-label={`${longDate(items[0].date)} — ${items.map(show => show.venue).join(', ')}`}
+      onClick={event => setSelection(selected ? null : { anchor: event.currentTarget, items })}>
+      {label}
+    </button>;
+  }
+
   return <div className="calendar-panel">
-    <div className="calendar-head"><button aria-label="Previous month" onClick={() => moveMonth(-1)}><ArrowLeft size={17}/></button><h3>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3><button aria-label="Next month" onClick={() => moveMonth(1)}><ArrowRight size={17}/></button></div>
-    <div className="calendar-grid calendar-weekdays">{weekdayNames.map((day) => <span key={day}>{day}</span>)}</div>
-    <div className="calendar-grid">{cells.map((day, index) => <div className={`calendar-day ${day && eventsByDay.has(day) ? 'has-show' : ''}`} key={`${day || 'blank'}-${index}`}>
-      {day && <><span>{day}</span>{(eventsByDay.get(day) || []).map((event) => <a className="calendar-event" key={event.id || `${event.date}-${event.venue}`} href={showPath(event)} title={`${event.venue}, ${event.city}`}>{event.venue}</a>)}</>}
-    </div>)}</div>
+    <div className="calendar-head">
+      <button aria-label="Previous month" onClick={() => moveMonth(-1)}><ArrowLeft size={17}/></button>
+      <h3 aria-live="polite">{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h3>
+      <button aria-label="Next month" onClick={() => moveMonth(1)}><ArrowRight size={17}/></button>
+    </div>
+    <div className="calendar-grid calendar-weekdays">{weekdayNames.map(day => <span key={day}>{day}</span>)}</div>
+    <div className="calendar-grid">{cells.map((day, index) => {
+      const items = eventsByDay.get(day);
+      return <div className={items ? 'calendar-day has-show' : 'calendar-day'} key={index}>
+        {mobile && items ? trigger(items, day) : <>
+          {day && <span>{day}</span>}
+          {items?.map(show => trigger([show], show.venue))}
+        </>}
+      </div>;
+    })}</div>
+    {selection && <ShowPreview selection={selection} mobile={mobile} onDismiss={dismiss} onNavigate={rememberCalendar}/>}
   </div>;
 }
 
@@ -92,8 +213,13 @@ function NewsletterSignup() {
 }
 
 export default function App() {
-  const [showView, setShowView] = useState('list');
-  const [month, setMonth] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
+  const [returnTo] = useState(() => history.state?.calendar);
+  const [showView, setShowView] = useState(returnTo ? 'calendar' : 'list');
+  const [month, setMonth] = useState(() => {
+    if (returnTo) return new Date(returnTo.month);
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   useEffect(() => {
     let firstFrame;
     let secondFrame;
@@ -108,15 +234,25 @@ export default function App() {
         });
       });
     };
-    scrollToHash();
+    const restore = () => window.scrollTo({ top: returnTo.y, behavior: 'instant' });
+    const initialScroll = returnTo ? restore : scrollToHash;
+    initialScroll();
     window.addEventListener('hashchange', scrollToHash);
-    window.addEventListener('load', scrollToHash);
+    window.addEventListener('load', initialScroll);
     return () => {
       cancelAnimationFrame(firstFrame);
       cancelAnimationFrame(secondFrame);
       window.removeEventListener('hashchange', scrollToHash);
-      window.removeEventListener('load', scrollToHash);
+      window.removeEventListener('load', initialScroll);
     };
+  }, [returnTo]);
+  useEffect(() => {
+    const clearReturn = () => {
+      if (history.state?.calendar) history.replaceState({ ...history.state, calendar: null }, '');
+    };
+    clearReturn();
+    window.addEventListener('pageshow', clearReturn);
+    return () => window.removeEventListener('pageshow', clearReturn);
   }, []);
   const upcoming = shows.filter((show) => !show.isCancelled && dateAtNoon(show.date) >= startOfToday());
   const spotifyUrl = spotifyEmbedUrl(site.spotifyUrl);
