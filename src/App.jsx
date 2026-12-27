@@ -213,7 +213,7 @@ function NewsletterSignup() {
 }
 
 export default function App() {
-  const [returnTo] = useState(() => history.state?.calendar);
+  const [returnTo] = useState(() => import.meta.env.SSR ? null : history.state?.calendar);
   const [showView, setShowView] = useState(returnTo ? 'calendar' : 'list');
   const [month, setMonth] = useState(() => {
     if (returnTo) return new Date(returnTo.month);
@@ -295,12 +295,12 @@ export default function App() {
         <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
       </section>
 
-      <NewsletterSignup/>
+      {!import.meta.env.SSR && <NewsletterSignup/>}
 
       <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="contact-copy"><p className="eyebrow">GET IN TOUCH</p><h2 id="contact-title">Let’s talk.</h2><p>For bookings, collaborations, or just to say hello.</p></div><div className="contact-action">{site.contactEmail ? <a className="contact-email" href={`mailto:${site.contactEmail}`}>{site.contactEmail} <ArrowUpRight size={16}/></a> : <p className="contact-empty">Add a public contact email in Pages CMS under Artist profile and links.</p>}</div></section>
 
       <section className="about-section" id="about"><div className="about-mark">R</div><div><p className="eyebrow">A LITTLE ABOUT</p><h2>{site.artistName.toLowerCase()}</h2><p>{site.bio}</p></div></section>
     </main>
-    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer"><Youtube size={13}/> Watch on YouTube</a>{instagramUrl && <a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={13}/> Instagram</a>}{facebookUrl && <a className="footer-facebook" href={facebookUrl} target="_blank" rel="noreferrer"><Facebook size={13}/> Facebook</a>}<span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
+    <footer className="site-footer"><a className="wordmark" href="#home">{site.artistName.toLowerCase()}<span>.</span></a><span>INDEPENDENT BY NATURE.</span><a href="/tuner/">Guitar tuner</a><a href="/tech/">Tech</a><a href="/privacy.html">Privacy</a><a href={site.youtubeUrl} target="_blank" rel="noreferrer"><Youtube size={13}/> Watch on YouTube</a>{instagramUrl && <a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={13}/> Instagram</a>}{facebookUrl && <a className="footer-facebook" href={facebookUrl} target="_blank" rel="noreferrer"><Facebook size={13}/> Facebook</a>}<span>© {new Date().getFullYear()} {site.artistName.toLowerCase()}</span></footer>
   </div>;
 }
