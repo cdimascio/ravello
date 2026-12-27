@@ -4,3 +4,4 @@ Disallow: /cmd
 
 Sitemap: https://ravello.rocks/sitemap.xml
 Sitemap: https://ravello.rocks/tech/sitemap.xml
+Sitemap: https://ravello.rocks/tuner/sitemap.xml
