@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
@@ -43,17 +44,7 @@ export class RavelloSiteStack extends cdk.Stack {
     const tunerBucket = s3.Bucket.fromBucketName(this, 'TunerBucket', tunerBucketName);
     const tunerOrigin = origins.S3BucketOrigin.withOriginAccessControl(tunerBucket);
     const tunerRewrite = new cloudfront.Function(this, 'TunerRewrite', {
-      code: cloudfront.FunctionCode.fromInline(`
-        function handler(event) {
-          var request = event.request;
-          var uri = request.uri;
-          if (uri === '/tuner' || uri === '/tuner/') {
-            // Keep the prefix in the cache key and S3 key for both tuner entry points.
-            request.uri = '/tuner/index.html';
-          }
-          return request;
-        }
-      `),
+      code: cloudfront.FunctionCode.fromFile({ filePath: path.join(__dirname, '..', 'tuner-request.js') }),
     });
 
     const techBlogRewrite = new cloudfront.Function(this, 'TechBlogRewrite', {
