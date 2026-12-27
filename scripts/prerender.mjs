@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createElement } from 'react';
@@ -20,4 +20,13 @@ try {
   await writeFile('dist/index.html', html.replace(root, () => '<div id="root">' + content + '</div>'));
 } finally {
   await rm(temp, { recursive: true, force: true });
+}
+
+// Keep the ownership verification meta tag, but never serve display ads here.
+for (const file of await readdir('dist', { recursive: true })) {
+  if (!/\.(html|js)$/i.test(file)) continue;
+  const source = await readFile(resolve('dist', file), 'utf8');
+  if (/adsbygoogle|googlesyndication|doubleclick\.net|googleadservices|data-ad-slot/i.test(source)) {
+    throw new Error('Artist pages must stay ad-free: ' + file);
+  }
 }
