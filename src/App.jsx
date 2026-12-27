@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Facebook, Instagram, MapPin, Play, Ticket, X, Youtube } from 'lucide-react';
+import PhotoGallery from './PhotoGallery.jsx';
 import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
 import { showPath, safeWebUrl } from './lib/show-seo.js';
 
@@ -271,29 +272,19 @@ export default function App() {
         <div className="hero-index">{nextShow ? <><span>NEXT UP</span><a href={showPath(nextShow)}><strong>{longDate(nextShow.date)}</strong><em>{nextShow.venue} ↗</em></a><VenueLocation show={nextShow} className="show-location hero-location"/></> : <><span>LIVE DATES</span><strong>No upcoming shows.</strong><a href="#updates"><em>Get notified of new dates ↗</em></a></>}</div>
       </section>
 
-      <section className="section music-section" id="music"><div className="section-heading"><div><p className="eyebrow">LISTEN & WATCH</p><h2>Music</h2></div><span className="section-note">LISTEN TO RAVELLO</span></div>
+      <section className="section music-section" id="music"><div className="section-heading"><div><p className="eyebrow">LISTEN & WATCH</p><h2>Music</h2></div></div>
         <div className={`media-grid ${spotifyUrl ? '' : 'no-spotify'}`}>{spotifyUrl && <article className="media-card spotify-card"><div className="media-card-head"><span>01 / STREAM</span><span>SPOTIFY</span></div><iframe title="Ravello on Spotify" src={spotifyUrl} width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"/> </article>}
-          <article className="media-card video-card"><div className="media-card-head"><span>{spotifyUrl ? '02 / VIDEO' : '01 / VIDEO'}</span><span>YOUTUBE</span></div>{youtubeUrl ? <iframe title="Ravello on YouTube" src={youtubeUrl} width="100%" height="352" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="lazy"/> : <div className="media-placeholder"><span className="media-icon"><Play size={21}/></span><h3>One video. Front and center.</h3><p>Add the current YouTube link to feature it here.</p></div>}</article></div>
+          <article className="media-card video-card"><div className="media-card-head"><span>{spotifyUrl ? '02 / VIDEO' : '01 / VIDEO'}</span><span>YOUTUBE</span></div>{youtubeUrl ? <div className="video-player"><iframe title="Ravello on YouTube" src={youtubeUrl} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="lazy"/></div> : <div className="media-placeholder"><span className="media-icon"><Play size={21}/></span><h3>One video. Front and center.</h3><p>Add the current YouTube link to feature it here.</p></div>}</article></div>
         {safeWebUrl(site.youtubeUrl) && <p className="music-direct"><a href={safeWebUrl(site.youtubeUrl)} target="_blank" rel="noreferrer">Watch on YouTube <ArrowUpRight size={14}/></a></p>}
         {!spotifyUrl && <p className="spotify-coming"><span>♫</span> Spotify link coming soon</p>}
-      </section>
-
-      <section className="photo-story" aria-label="Live performance photographs">
-        <div className="photo-story-copy"><p className="eyebrow">THE SONG, IN THE ROOM</p><h2>Close enough to feel it.</h2><p>Guitar, voice, a room listening.</p></div>
-        <figure className="stage-photo credited-photo performance-01-photo"><img src="/images/ravello-performance-01.jpg" alt="Ravello performing live" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/ravello-performance-02.jpg" alt="Ravello on stage with a guitar" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo performance-07-photo"><img src="/images/ravello-performance-07.jpg" alt="Ravello performing live" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/ravello-performance-06.jpg" alt="Ravello performing on stage" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/ravello-performance-05.jpg" alt="Ravello in an intimate live performance" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/ravello-performance-04.jpg" alt="Ravello singing and playing live" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/ravello-performance-03.jpg" alt="Ravello performing for an audience" loading="lazy"/><figcaption>LIVE PHOTOGRAPHY · DECLAN KELEHAN</figcaption></figure>
-        <figure className="stage-photo credited-photo"><img src="/images/live-acoustic.jpg" alt="Ravello performing acoustic guitar at a live show"/><figcaption>LIVE PHOTOGRAPHY · DAN BUSLER</figcaption></figure>
       </section>
 
       <section className="section shows-section" id="shows"><div className="section-heading"><div><p className="eyebrow">ON THE ROAD</p><h2>Upcoming shows</h2></div><div className="view-switch" role="group" aria-label="Show display"><button aria-pressed={showView === 'list'} onClick={() => setShowView('list')}>List</button><button aria-pressed={showView === 'calendar'} onClick={() => setShowView('calendar')}><CalendarDays size={14}/> Calendar</button></div></div>
         {showView === 'calendar' ? <ShowCalendar month={month} setMonth={setMonth} events={shows.filter(show => !show.isCancelled)}/> : <div id="upcoming" className="show-list">{upcoming.length ? upcoming.map((show) => <ShowCard key={show.id || `${show.date}-${show.venue}`} show={show}/>) : <div className="empty-shows"><span>NO DATES ANNOUNCED</span><p>When the next show is booked, you’ll find it here.</p></div>}</div>}
         <p className="calendar-footnote">{upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'date' : 'dates'} · check back for additions` : 'Show dates will be added here as they’re announced.'}</p>
       </section>
+
+      <PhotoGallery/>
 
       {!import.meta.env.SSR && <NewsletterSignup/>}
 
