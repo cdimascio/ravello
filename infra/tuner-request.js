@@ -10,7 +10,7 @@ function handler(event) {
   var path = uri.replace(/[/]index[.]html$/, '/');
   if (path.slice(-1) !== '/') path += '/';
   if (path !== '/tuner/' && guides.indexOf(path.slice(7, -1)) === -1) {
-    if (/^[/]tuner[/](assets[/][a-zA-Z0-9._-]+|favicon[.]svg|social-card[.]png|privacy[.]html|sitemap[.]xml)$/.test(uri)) {
+    if (/^[/]tuner[/](assets[/][a-zA-Z0-9._-]+|sw[.]js|manifest[.]webmanifest|stringline-(180|192|512)[.]png|favicon[.]svg|social-card[.]png|privacy[.]html|sitemap[.]xml)$/.test(uri)) {
       return request;
     }
     return {
