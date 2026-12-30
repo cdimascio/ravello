@@ -1,11 +1,11 @@
 // CloudFront viewer request for both /tuner and /tuner/*.
-// Keep this list in sync with Stringline's generated guide directories.
+// Keep this list in sync with Stringline's guide and support directories.
 function handler(event) {
   var request = event.request;
   var uri = request.uri;
   var guides = [
     'standard', 'half-step-down', 'drop-d', 'drop-c', 'open-d', 'open-c',
-    'cgcegc', 'dadgad', 'bass', 'ukulele', 'mandolin', 'chromatic'
+    'cgcegc', 'dadgad', 'bass', 'ukulele', 'mandolin', 'chromatic', 'support'
   ];
   var path = uri.replace(/[/]index[.]html$/, '/');
   if (path.slice(-1) !== '/') path += '/';
