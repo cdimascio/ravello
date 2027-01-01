@@ -395,20 +395,31 @@ h2 {
   gap: 20px;
   padding: 22px 0;
   border-bottom: 1px solid var(--line);
-  grid-template-columns: 1fr 3fr 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 2fr) auto;
 }
 .past strong,
 .show-card h3 {
   font: 500 clamp(24px, 2.6vw, 36px) / 1.1 var(--serif);
 }
 .past time,
-.past span,
 .calendar-footnote {
   font-size: 14px;
   color: var(--muted);
 }
-.past svg {
+.past-details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   color: var(--accent);
+}
+.past strong a:hover {
+  text-decoration: underline;
+}
+.location-directions {
+  color: var(--accent-soft);
+  white-space: nowrap;
 }
 .archive,
 .calendar-footnote {
@@ -1100,12 +1111,15 @@ html:has(.photo-viewer[open]) {
     grid-template-columns: 1fr auto;
     gap: 6px;
   }
-  .past svg {
+  .past-details {
     grid-area: 2/2;
   }
-  .past span,
   .past strong {
     grid-column: 1;
+  }
+  .past > .show-location {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
   .calendar-day {
     min-height: 46px;

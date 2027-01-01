@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Clock, MapPin } from 'lucide-react';
+import { ArrowUpRight, Clock, MapPin } from 'lucide-react';
 import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { directionsUrl, venueAddress, showSlug, showPath, showStart, displayShowDate, safeWebUrl } from '../src/lib/show-seo.js';
 
@@ -45,6 +45,7 @@ function layout(title, description, path, body, schema) {
 const icon = component => renderToStaticMarkup(createElement(component, { size: 14, 'aria-hidden': true }));
 const clock = icon(Clock);
 const pin = icon(MapPin);
+const external = icon(ArrowUpRight);
 const details = new Map();
 for (const s of shows) {
   const path = showPath(s), title = titleFor(s), date = displayShowDate(s.date);
@@ -73,8 +74,11 @@ for (const s of shows) {
   await mkdir(dir, {recursive:true});
   await writeFile(new URL('index.html', dir), layout(title,description,path,body,schema));
 }
-const entries = list => list.length ? '<ul>' + list.map(s => '<li><a data-show href="' + showPath(s) + '">' + esc(titleFor(s)) +
-  '</a> · ' + esc(displayShowDate(s.date)) + (s.isCancelled ? ' · Cancelled' : '') + '<template>' + details.get(s.slug) + '</template></li>').join('') + '</ul>' : '<p class="muted">No dates listed.</p>';
+const entries = list => list.length ? '<ul class="show-listing">' + list.map(s =>
+  '<li><div><a data-show href="' + showPath(s) + '">' + esc(titleFor(s)) + '</a> · ' + esc(displayShowDate(s.date)) +
+  (s.isCancelled ? ' · Cancelled' : '') + '</div><a class="listing-directions" href="' + esc(directionsUrl(s)) +
+  '" target="_blank" rel="noopener noreferrer" aria-label="Get directions to ' + esc(s.venue) + '">' + pin + 'Directions' + external +
+  '</a><template>' + details.get(s.slug) + '</template></li>').join('') + '</ul>' : '<p class="muted">No dates listed.</p>';
 await writeFile(new URL('index.html', output), layout('Live shows','Ravello live dates and show archive.','/shows/',
   '<p class="eyebrow">On the road</p><h1>Live shows</h1><h2>Show dates</h2>' + entries([...shows].reverse()) +
   `<dialog class="show-sheet" aria-label="Show details">

@@ -40,12 +40,17 @@ function VenueLocation({ show, preview = false }) {
       className="show-location"
       href={directionsUrl(show)}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
+      aria-label={`Get directions to ${show.venue}`}
     >
-      <MapPin size={14} />
+      <MapPin size={14} aria-hidden="true" />
       <span>
         {preview ? venueAddress(show) || show.venue : city || show.venue}
-        {preview && <span className="directions">Get directions <ArrowUpRight size={14} /></span>}
+        {preview ? (
+          <span className="directions">Get directions <ArrowUpRight size={14} /></span>
+        ) : (
+          <span className="location-directions"> · Directions</span>
+        )}
       </span>
       {!preview && <ArrowUpRight size={12} />}
     </a>
@@ -645,7 +650,7 @@ export default function App() {
                     <>
                       <h3 className="eyebrow">Recent shows</h3>
                       {recent.map((show) => (
-                        <a key={show.slug} className="past" href={showPath(show)} onClick={(event) => openDetails(event, show)}>
+                        <div key={show.slug} className="past">
                           <time dateTime={show.date}>
                             {dateAtNoon(show.date).toLocaleDateString(undefined, {
                               month: 'short',
@@ -653,10 +658,12 @@ export default function App() {
                               year: 'numeric',
                             })}
                           </time>
-                          <strong>{show.venue}</strong>
-                          <span>{[show.city, show.region].filter(Boolean).join(', ')}</span>
-                          <ArrowUpRight size={18} />
-                        </a>
+                          <strong><a href={showPath(show)} onClick={(event) => openDetails(event, show)}>{show.venue}</a></strong>
+                          <VenueLocation show={show} />
+                          <a className="past-details" href={showPath(show)} onClick={(event) => openDetails(event, show)} aria-label={`Show details for ${show.venue}`}>
+                            <ArrowUpRight size={18} aria-hidden="true" />
+                          </a>
+                        </div>
                       ))}
                     </>
                   )}

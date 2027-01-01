@@ -123,3 +123,26 @@ html:has(.show-sheet[open]) { overflow: hidden; }
 }
 .venue-directions { padding-left: 22px; }
 .venue-directions .show-meta { margin-left: -22px; }
+
+/* Keep directions separate from the show-details link (and mobile sheet). */
+.show-listing li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 20px;
+}
+.static-main li .listing-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent-soft);
+  font-size: 14px;
+  white-space: nowrap;
+  justify-self: start;
+}
+.listing-directions:hover { text-decoration: underline; }
+.listing-directions svg { flex: none; }
+@media (max-width: 700px) {
+  .show-listing li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
