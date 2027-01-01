@@ -371,7 +371,7 @@ function NewsletterSignup() {
   );
 }
 
-function Header() {
+function Header({ instagramUrl }) {
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef(null);
   return (
@@ -418,6 +418,11 @@ function Header() {
           Booking <ArrowDown size={15} />
         </a>
       </nav>
+      {instagramUrl && (
+        <a className="header-instagram" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Ravello on Instagram">
+          <Instagram size={19} aria-hidden="true" />
+        </a>
+      )}
     </header>
   );
 }
@@ -546,7 +551,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <Header />
+      <Header instagramUrl={instagramUrl} />
       <main id="home">
         <section className="hero" id="music">
           <img
