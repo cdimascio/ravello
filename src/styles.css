@@ -1012,10 +1012,10 @@ html:has(.photo-viewer[open]) {
     width: 100%;
     height: min(59svh, 112vw);
     min-height: 300px;
-    top: 0;
+    top: 10px;
     transform: none;
     object-position: center 29%;
-    mask-image: linear-gradient(black 55%, transparent 84%);
+    mask-image: linear-gradient(transparent, black 12px, black 55%, transparent 84%);
   }
   .hero-copy {
     position: relative;
