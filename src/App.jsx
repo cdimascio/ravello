@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import PhotoGallery from './PhotoGallery.jsx';
 import { shows, site, spotifyEmbedUrl, youtubeEmbedUrl } from './lib/content.js';
-import { showPath, safeWebUrl } from './lib/show-seo.js';
+import { directionsUrl, venueAddress, showPath, safeWebUrl } from './lib/show-seo.js';
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const dateAtNoon = (value) => new Date(`${value}T12:00:00`);
@@ -33,19 +33,21 @@ const longDate = (value) =>
     year: 'numeric',
   });
 
-function VenueLocation({ show, className = 'show-location' }) {
+function VenueLocation({ show, preview = false }) {
   const city = [show.city, show.region].filter(Boolean).join(', ');
-  const query = [show.venue, show.address, city].filter(Boolean).join(', ');
   return (
     <a
-      className={className}
-      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
+      className="show-location"
+      href={directionsUrl(show)}
       target="_blank"
       rel="noreferrer"
     >
       <MapPin size={14} />
-      <span>{[show.address, city].filter(Boolean).join(' · ') || show.venue}</span>
-      <ArrowUpRight size={12} />
+      <span>
+        {preview ? venueAddress(show) || show.venue : city || show.venue}
+        {preview && <span className="directions">Get directions <ArrowUpRight size={14} /></span>}
+      </span>
+      {!preview && <ArrowUpRight size={12} />}
     </a>
   );
 }
@@ -67,7 +69,7 @@ function ShowCard({ show, onDetails }) {
         </h3>
         <VenueLocation show={show} />
       </div>
-      {show.ticketUrl && (
+      {!show.isCancelled && safeWebUrl(show.ticketUrl) && (
         <a className="ticket-link" href={show.ticketUrl} target="_blank" rel="noreferrer">
           <Ticket size={15} /> Tickets <ArrowUpRight size={13} />
         </a>
@@ -167,11 +169,11 @@ function ShowPreview({ selection, mobile, onDismiss, onNavigate }) {
               </a>
             </h3>
             {show.time && <p className="preview-time">{show.time}</p>}
-            <VenueLocation show={show} />
+            <VenueLocation show={show} preview />
             {mobile && show.title && <strong>{show.title}</strong>}
             {mobile && show.description && <p>{show.description}</p>}
             <div className="preview-actions">
-              {show.ticketUrl && (
+              {!show.isCancelled && safeWebUrl(show.ticketUrl) && (
                 <a className="button-primary" href={show.ticketUrl} target="_blank" rel="noreferrer">
                   <Ticket size={16} /> Get tickets <ArrowUpRight size={14} />
                 </a>

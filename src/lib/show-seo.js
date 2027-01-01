@@ -18,3 +18,14 @@ export function displayShowDate(date) {
 export function safeWebUrl(value) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
 }
+
+export function venueAddress({ address, city, region }) {
+  const locality = [city, region].filter(Boolean).join(', ');
+  if (locality && address?.toLowerCase().includes(locality.toLowerCase())) return address;
+  return [address, locality].filter(Boolean).join(', ');
+}
+
+export function directionsUrl(show) {
+  const destination = [show.venue, venueAddress(show)].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination);
+}

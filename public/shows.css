@@ -229,3 +229,12 @@ html:has(.show-sheet[open]) { overflow: hidden; }
 @keyframes sheet-in {
   from { transform: translateY(100%); }
 }
+
+.venue-directions {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  color: #de956e;
+}
+.actions:empty { display: none; }

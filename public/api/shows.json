@@ -2,6 +2,7 @@
   {
     "date": "2025-12-16",
     "venue": "The Bebop",
+    "address": "1116 Boylston Street",
     "city": "Boston",
     "region": "MA",
     "time": "7:00 PM",
@@ -11,6 +12,7 @@
   {
     "date": "2025-12-20",
     "venue": "Aloft Hotels",
+    "address": "727 Marrett Road - A",
     "city": "Lexington",
     "region": "MA",
     "time": "7:00 PM",
@@ -20,6 +22,7 @@
   {
     "date": "2026-01-28",
     "venue": "Ward4",
+    "address": "277 Auburn Street",
     "city": "Newton",
     "region": "MA",
     "time": "7:00 PM",
@@ -29,6 +32,7 @@
   {
     "date": "2026-02-06",
     "venue": "Sam Adams Brewery",
+    "address": "30 Germania Street",
     "city": "Jamaica Plain",
     "region": "MA",
     "time": "7:00 PM",
@@ -38,6 +42,7 @@
   {
     "date": "2026-03-01",
     "venue": "Magic Room",
+    "address": "83 Morse Street",
     "city": "Norwood",
     "region": "MA",
     "time": "5:00 PM",
@@ -47,6 +52,7 @@
   {
     "date": "2026-03-06",
     "venue": "Sam Adams Brewery",
+    "address": "30 Germania Street",
     "city": "Jamaica Plain",
     "region": "MA",
     "time": "7:00 PM",
@@ -56,6 +62,7 @@
   {
     "date": "2026-03-25",
     "venue": "Ward4",
+    "address": "277 Auburn Street",
     "city": "Newton",
     "region": "MA",
     "time": "7:00 PM",
@@ -65,6 +72,7 @@
   {
     "date": "2026-03-29",
     "venue": "Magic Room",
+    "address": "83 Morse Street",
     "city": "Norwood",
     "region": "MA",
     "time": "7:00 PM",
@@ -74,6 +82,7 @@
   {
     "date": "2026-04-08",
     "venue": "The Fallout Shelter",
+    "address": "61 Endicott Street",
     "city": "Norwood",
     "region": "MA",
     "time": "7:00 PM",
@@ -83,6 +92,7 @@
   {
     "date": "2026-12-16",
     "venue": "Ward 4",
+    "address": "277 Auburn Street",
     "city": "Newton",
     "region": "MA",
     "time": "7-9pm",

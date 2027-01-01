@@ -636,6 +636,19 @@ h2 {
   font-size: 14px;
   padding: 12px 0;
   min-height: 44px;
+  align-items: flex-start;
+  line-height: 20px;
+}
+.show-preview .show-location > svg {
+  margin-top: 3px;
+}
+.directions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--accent-soft);
+  font-weight: 500;
 }
 .show-preview .show-location svg {
   flex: none;

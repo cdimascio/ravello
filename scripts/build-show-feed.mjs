@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { showSlug, showPath, showStart, displayShowDate, safeWebUrl } from '../src/lib/show-seo.js';
+import { directionsUrl, venueAddress, showSlug, showPath, showStart, displayShowDate, safeWebUrl } from '../src/lib/show-seo.js';
 
 const root = new URL('../', import.meta.url);
 const directory = new URL('content/shows/', root);
@@ -22,7 +22,7 @@ const output = new URL('public/shows/', root);
 await rm(output, {recursive:true, force:true});
 await mkdir(output, {recursive:true});
 const titleFor = s => s.title ? 'Ravello · ' + s.title : 'Ravello live at ' + s.venue;
-const locationFor = s => [s.venue, s.address, s.city, s.region].filter(Boolean).join(', ');
+const locationFor = s => [s.venue, venueAddress(s)].filter(Boolean).join(', ');
 const pageTemplate = await readFile(new URL('show-template.html', import.meta.url), 'utf8');
 function layout(title, description, path, body, schema) {
   const schemaMarkup = schema
@@ -43,7 +43,7 @@ const details = new Map();
 for (const s of shows) {
   const path = showPath(s), title = titleFor(s), date = displayShowDate(s.date);
   const description = s.description || 'See Ravello live at ' + locationFor(s) + ' on ' + date + '.';
-  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(locationFor(s));
+  const maps = directionsUrl(s);
   const tickets = safeWebUrl(s.ticketUrl);
   const schema = {
     '@context':'https://schema.org', '@type':'MusicEvent', name:title, startDate:showStart(s.date,s.time),
@@ -57,9 +57,10 @@ for (const s of shows) {
   };
   const body = '<p class="eyebrow"><a href="/shows/">Live shows</a> / ' + (s.isCancelled ? 'Cancelled' : 'Show details') +
     '</p><h1>' + esc(title) + '</h1><p class="muted">' + esc(description) + '</p><section class="card"><h2>' + esc(date) +
-    '</h2><p>' + esc(s.time || 'Time to be announced') + '</p><h2>' + esc(s.venue) + '</h2><p>' + esc([s.address,s.city,s.region].filter(Boolean).join(', ')) +
-    '</p><div class="actions"><a class="button" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
-    (tickets && !s.isCancelled ? '<a class="button" href="' + esc(tickets) + '">Event / tickets ↗</a>' : '') +
+    '</h2><p>' + esc(s.time || 'Time to be announced') + '</p><h2>' + esc(s.venue) + '</h2>' +
+    '<a class="venue-directions" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">' +
+    '<span class="muted">' + esc(venueAddress(s)) + '</span>Get directions ↗</a><div class="actions">' +
+    (tickets && !s.isCancelled ? '<a class="button" href="' + esc(tickets) + '">Get tickets ↗</a>' : '') +
     '</div></section>';
   details.set(s.slug, body);
   const dir = new URL(s.slug + '/', output);
