@@ -85,9 +85,6 @@ iframe {
   .site-header .mobile-links {
     gap: 10px;
   }
-  .site-header .mobile-links a {
-    font-size: 12px;
-  }
   .site-header .mark {
     padding-right: 0;
   }
@@ -993,13 +990,10 @@ html:has(.photo-viewer[open]) {
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.025em;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.82;
     white-space: nowrap;
-  }
-  .mobile-links a:last-child {
-    border-bottom: 1px solid var(--nav-rule, var(--accent));
   }
   .menu {
     order: 1;
@@ -1037,7 +1031,7 @@ html:has(.photo-viewer[open]) {
     width: 100%;
     height: min(59svh, 112vw);
     min-height: 300px;
-    top: 18px;
+    top: 32px;
     transform: none;
     object-position: center 29%;
     mask-image: linear-gradient(transparent, black 12px, black 55%, transparent 84%);
