@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Clock, MapPin } from 'lucide-react';
 import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { directionsUrl, venueAddress, showSlug, showPath, showStart, displayShowDate, safeWebUrl } from '../src/lib/show-seo.js';
 
@@ -18,7 +21,7 @@ await writeFile(new URL('public/api/shows.json', root), JSON.stringify(shows,nul
 
 const origin = 'https://ravello.rocks';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const output = new URL('public/shows/', root);
+const output = new URL('shows/', root);
 await rm(output, {recursive:true, force:true});
 await mkdir(output, {recursive:true});
 const titleFor = s => s.title ? 'Ravello · ' + s.title : 'Ravello live at ' + s.venue;
@@ -39,6 +42,9 @@ function layout(title, description, path, body, schema) {
     .replaceAll('{{schema}}', schemaMarkup)
     .replaceAll('{{body}}', body);
 }
+const icon = component => renderToStaticMarkup(createElement(component, { size: 14, 'aria-hidden': true }));
+const clock = icon(Clock);
+const pin = icon(MapPin);
 const details = new Map();
 for (const s of shows) {
   const path = showPath(s), title = titleFor(s), date = displayShowDate(s.date);
@@ -57,9 +63,9 @@ for (const s of shows) {
   };
   const body = '<p class="eyebrow"><a href="/shows/">Live shows</a> / ' + (s.isCancelled ? 'Cancelled' : 'Show details') +
     '</p><h1>' + esc(title) + '</h1><p class="muted">' + esc(description) + '</p><section class="card"><h2>' + esc(date) +
-    '</h2><p>' + esc(s.time || 'Time to be announced') + '</p><h2>' + esc(s.venue) + '</h2>' +
+    '</h2><p class="show-meta">' + clock + esc(s.time || 'Time to be announced') + '</p><h2>' + esc(s.venue) + '</h2>' +
     '<a class="venue-directions" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">' +
-    '<span class="muted">' + esc(venueAddress(s)) + '</span>Get directions ↗</a><div class="actions">' +
+    '<span class="muted show-meta">' + pin + esc(venueAddress(s)) + '</span>Get directions ↗</a><div class="actions">' +
     (tickets && !s.isCancelled ? '<a class="button" href="' + esc(tickets) + '">Get tickets ↗</a>' : '') +
     '</div></section>';
   details.set(s.slug, body);

@@ -1,8 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import './styles.css';
-import './palettes.css';
 
 const PalettePreview = import.meta.env.DEV ? lazy(() => import('./PalettePreview.jsx')) : null;
 

@@ -6,3 +6,4 @@ infra/cdk.out/
 
 # Generated show pages
 public/shows/
+/shows/

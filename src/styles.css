@@ -1015,8 +1015,8 @@ html:has(.photo-viewer[open]) {
     min-width: 44px;
     margin-right: -10px;
   }
-  nav a[href="#shows"],
-  nav a[href="#updates"] {
+  nav a[href$="#shows"],
+  nav a[href$="#updates"] {
     display: none;
   }
   nav {
