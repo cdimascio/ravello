@@ -144,5 +144,6 @@ html:has(.show-sheet[open]) { overflow: hidden; }
 .listing-directions:hover { text-decoration: underline; }
 .listing-directions svg { flex: none; }
 @media (max-width: 700px) {
-  .show-listing li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .show-listing li { display: block; }
+  .static-main li .listing-directions { display: none; }
 }

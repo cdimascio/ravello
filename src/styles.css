@@ -402,9 +402,16 @@ h2 {
   font: 500 clamp(24px, 2.6vw, 36px) / 1.1 var(--serif);
 }
 .past time,
+.past-mobile span,
 .calendar-footnote {
   font-size: 14px;
   color: var(--muted);
+}
+.past-mobile {
+  display: none;
+}
+.past-mobile svg {
+  color: var(--accent);
 }
 .past-details {
   display: inline-flex;
@@ -1111,15 +1118,19 @@ html:has(.photo-viewer[open]) {
     grid-template-columns: 1fr auto;
     gap: 6px;
   }
-  .past-details {
+  .past-desktop,
+  .location-directions {
+    display: none;
+  }
+  .past-mobile {
+    display: grid;
+  }
+  .past-mobile svg {
     grid-area: 2/2;
   }
-  .past strong {
+  .past-mobile span,
+  .past-mobile strong {
     grid-column: 1;
-  }
-  .past > .show-location {
-    grid-column: 1 / -1;
-    grid-row: 3;
   }
   .calendar-day {
     min-height: 46px;

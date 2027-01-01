@@ -40,10 +40,9 @@ function VenueLocation({ show, preview = false }) {
       className="show-location"
       href={directionsUrl(show)}
       target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Get directions to ${show.venue}`}
+      rel="noreferrer"
     >
-      <MapPin size={14} aria-hidden="true" />
+      <MapPin size={14} />
       <span>
         {preview ? venueAddress(show) || show.venue : city || show.venue}
         {preview ? (
@@ -81,6 +80,32 @@ function ShowCard({ show, onDetails }) {
       )}
       {show.isCancelled && <span className="cancelled-label">Cancelled</span>}
     </article>
+  );
+}
+
+function PastShowRow({ show, onDetails }) {
+  const date = dateAtNoon(show.date).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return (
+    <>
+      <div className="past past-desktop">
+        <time dateTime={show.date}>{date}</time>
+        <strong><a href={showPath(show)} onClick={onDetails}>{show.venue}</a></strong>
+        <VenueLocation show={show} />
+        <a className="past-details" href={showPath(show)} onClick={onDetails} aria-label={`Show details for ${show.venue}`}>
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <a className="past past-mobile" href={showPath(show)} onClick={onDetails}>
+        <time dateTime={show.date}>{date}</time>
+        <strong>{show.venue}</strong>
+        <span>{[show.city, show.region].filter(Boolean).join(', ')}</span>
+        <ArrowUpRight size={18} />
+      </a>
+    </>
   );
 }
 
@@ -650,20 +675,7 @@ export default function App() {
                     <>
                       <h3 className="eyebrow">Recent shows</h3>
                       {recent.map((show) => (
-                        <div key={show.slug} className="past">
-                          <time dateTime={show.date}>
-                            {dateAtNoon(show.date).toLocaleDateString(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })}
-                          </time>
-                          <strong><a href={showPath(show)} onClick={(event) => openDetails(event, show)}>{show.venue}</a></strong>
-                          <VenueLocation show={show} />
-                          <a className="past-details" href={showPath(show)} onClick={(event) => openDetails(event, show)} aria-label={`Show details for ${show.venue}`}>
-                            <ArrowUpRight size={18} aria-hidden="true" />
-                          </a>
-                        </div>
+                        <PastShowRow key={show.slug} show={show} onDetails={(event) => openDetails(event, show)} />
                       ))}
                     </>
                   )}
