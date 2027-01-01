@@ -1012,7 +1012,7 @@ html:has(.photo-viewer[open]) {
     width: 100%;
     height: min(59svh, 112vw);
     min-height: 300px;
-    top: 10px;
+    top: 18px;
     transform: none;
     object-position: center 29%;
     mask-image: linear-gradient(transparent, black 12px, black 55%, transparent 84%);
