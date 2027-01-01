@@ -173,3 +173,59 @@ li { margin: 12px 0; }
   h1 { font-size: 42px; letter-spacing: -2px; }
   .card { padding: 18px; }
 }
+
+html:has(.show-sheet[open]) { overflow: hidden; }
+
+.show-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 32px 20px calc(20px + env(safe-area-inset-bottom));
+  background: #191614;
+  color: #eeeae4;
+  border: solid #795846;
+  border-width: 1px 0 0;
+  border-radius: 16px 16px 0 0;
+}
+
+.show-sheet::backdrop { background: #0007; }
+
+.show-sheet::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 4px;
+  border-radius: 4px;
+  background: #b9afa7;
+}
+
+.show-sheet form button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  color: #efd0b7;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.show-sheet .eyebrow { padding-right: 36px; }
+.show-sheet h1 { font-size: 30px; letter-spacing: -1px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .show-sheet[open] { animation: sheet-in 160ms ease-out; }
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}

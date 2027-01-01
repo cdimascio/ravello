@@ -1,7 +1,10 @@
 {
+  "colorScheme": "copper",
   "artistName": "Ravello",
-  "tagline": "Gritty acoustic songs, steeped in atmosphere and emotion.",
-  "bio": "Ravello is a Boston singer-songwriter who brings grit and ambiance to acoustic Americana. In “Dead Frequencies,” a radio picks up the voices of people we’ve lost. In “Kids in Time,” a worn photo booth strip brings old friends back into the same frame. ",
+  "tagline": "The past is never as quiet as it seems.",
+  "bio": "Boston singer-songwriter Ravello blends the raw edge of his voice with the warmth and atmosphere of acoustic guitar. His songs explore the distance between who we were and who we've become, the people we struggle to reach, and the things that mattered most, hiding in plain sight.",
+  "videoTitle": "Dead Frequencies",
+  "videoCaption": "Live at The Fallout Shelter",
   "youtubeUrl": "https://www.youtube.com/watch?v=QiOzT6TniR0",
   "contactEmail": "ravello.rocks@gmail.com"
 }

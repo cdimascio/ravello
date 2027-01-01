@@ -1,0 +1,220 @@
+:root[data-scheme='teal'] {
+  --bg: #0b1113;
+  --panel: #132023;
+  --line: #34484a;
+  --text: #eee9df;
+  --muted: #afbfbd;
+  --accent: #d58a61;
+  --accent-soft: #f1bc98;
+  --glow: #193337;
+  --shadow: #142a2f;
+  --stage: #060c0f;
+  --tagline: #d1deda;
+  --bio: #c4d1cf;
+  --selected: #20393c;
+  --menu: #101b1e;
+  --field: #698483;
+  --paper: #cfcebf;
+  --nav-rule: var(--accent);
+  --tick: #b8d4d177;
+  --minor-tick: #b8d4d14d;
+}
+
+:root[data-scheme='burgundy'],
+:root[data-scheme='deep-burgundy'] {
+  --bg: #130e10;
+  --panel: #24181c;
+  --line: #50353c;
+  --text: #f1e6dc;
+  --muted: #cbb1b6;
+  --accent: #ce8069;
+  --accent-soft: #f1af9e;
+  --glow: #402029;
+  --shadow: #2c1923;
+  --stage: #0e080c;
+  --tagline: #ead1d3;
+  --bio: #dfc8cb;
+  --selected: #3a212b;
+  --menu: #211318;
+  --field: #99747d;
+  --paper: #dbc1b7;
+  --nav-rule: var(--accent);
+  --tick: #ecb3b877;
+  --minor-tick: #ecb3b84d;
+}
+
+:root[data-scheme='wine'] {
+  --bg: #160e0e;
+  --panel: #291818;
+  --line: #553431;
+  --text: #fff0da;
+  --muted: #d0b5a7;
+  --accent: #f09b61;
+  --accent-soft: #f6c399;
+  --glow: #5d1e27;
+  --shadow: #351e13;
+  --stage: #0f0808;
+  --tagline: #f2d4ba;
+  --bio: #e0c6b6;
+  --selected: #482224;
+  --menu: #231314;
+  --field: #a17468;
+  --paper: #e4c4a3;
+  --nav-rule: var(--accent);
+  --tick: #f6bc8577;
+  --minor-tick: #f6bc854d;
+}
+
+:root[data-scheme='amber'] {
+  --bg: #17120c;
+  --panel: #2b2115;
+  --line: #53432d;
+  --text: #fff3d6;
+  --muted: #cdbc9f;
+  --accent: #e3ad59;
+  --accent-soft: #f2cf90;
+  --glow: #563710;
+  --shadow: #302519;
+  --stage: #100c07;
+  --tagline: #f1dfba;
+  --bio: #dfcfae;
+  --selected: #42311a;
+  --menu: #231b11;
+  --field: #95815c;
+  --paper: #e1cd9e;
+  --nav-rule: var(--accent);
+  --tick: #f6d29877;
+  --minor-tick: #f6d2984d;
+}
+
+:root[data-scheme='plum'] {
+  --bg: #120e16;
+  --panel: #251b2b;
+  --line: #4f394f;
+  --text: #f6e9e3;
+  --muted: #cab7c8;
+  --accent: #e79b93;
+  --accent-soft: #f6c3b1;
+  --glow: #432341;
+  --shadow: #281b30;
+  --stage: #0c0910;
+  --tagline: #ebd3df;
+  --bio: #dfcad9;
+  --selected: #40253d;
+  --menu: #201625;
+  --field: #967895;
+  --paper: #ddc4c3;
+  --nav-rule: var(--accent);
+  --tick: #edb9d277;
+  --minor-tick: #edb9d24d;
+}
+
+:root[data-scheme='ember'] {
+  --bg: #0b0a0a;
+  --panel: #1b1716;
+  --line: #40342e;
+  --text: #f5eee5;
+  --muted: #bfb5ae;
+  --accent: #ff8051;
+  --accent-soft: #ffb596;
+  --glow: #411409;
+  --shadow: #181616;
+  --stage: #050504;
+  --tagline: #e5d8cc;
+  --bio: #d2c6bc;
+  --selected: #392017;
+  --menu: #171413;
+  --field: #90756b;
+  --paper: #cec2b2;
+  --nav-rule: var(--accent);
+  --tick: #ff926677;
+  --minor-tick: #ff92664d;
+}
+
+:root[data-scheme='crimson'] {
+  --bg: #0e0608;
+  --panel: #260e13;
+  --line: #692534;
+  --text: #fff3e5;
+  --muted: #e1bdba;
+  --accent: #ff6856;
+  --accent-soft: #ffba9f;
+  --glow: #85091e;
+  --shadow: #420711;
+  --stage: #050204;
+  --tagline: #ffdbca;
+  --bio: #edd1c6;
+  --selected: #50101d;
+  --menu: #23090f;
+  --field: #b56970;
+  --paper: #e6bfb0;
+  --nav-rule: var(--accent);
+  --tick: #ff806b99;
+  --minor-tick: #ff806b55;
+}
+
+:root[data-scheme='eclipse'] {
+  --bg: #0d0917;
+  --panel: #21152f;
+  --line: #513b63;
+  --text: #fff0db;
+  --muted: #d6c5e3;
+  --accent: #ff974d;
+  --accent-soft: #ffca94;
+  --glow: #793210;
+  --shadow: #411d70;
+  --stage: #09041b;
+  --tagline: #ffe1c7;
+  --bio: #e1d2e9;
+  --selected: #3a2157;
+  --menu: #1a1029;
+  --field: #9376ae;
+  --paper: #e2cbb8;
+  --nav-rule: var(--accent);
+  --tick: #ffb27699;
+  --minor-tick: #efbbad55;
+}
+
+/* Keep the parent palette's type and accents while pulling back the stage light. */
+:root[data-scheme^='deep-'] {
+  --stage: #000;
+  --bg: #040404;
+  --panel: #100e0e;
+  --shadow: #090808;
+}
+
+:root[data-scheme^='deep-']:not([data-scheme='deep-copper-glass-2']) .hero {
+  background: radial-gradient(ellipse at 73% 46%, var(--glow, #41211a), transparent 40%),
+    radial-gradient(ellipse at 24% 36%, var(--shadow), transparent 48%), var(--stage);
+}
+
+/* Tint the glass with the accent and keep the darker areas near black. */
+:root[data-scheme='deep-copper-glass'] .hero::before {
+  background-color: var(--accent);
+  background-blend-mode: multiply;
+  opacity: 0.04;
+  filter: contrast(1.3);
+  mix-blend-mode: screen;
+}
+
+/* Glass 2 uses Original copper's lighting and soft-light texture. */
+:root[data-scheme='deep-copper-glass-2'] .hero {
+  --shadow: #100d0b;
+  --stage: #060505;
+}
+
+:root[data-scheme='deep-copper-glass-2'] .hero::before {
+  mask-image: linear-gradient(to right, #0003 15%, black 68%),
+    linear-gradient(to top, transparent, black 40%);
+  mask-composite: intersect;
+}
+
+:root[data-scheme^='deep-'] .hero::after {
+  opacity: 0.035;
+}
+
+@media (max-width: 700px) {
+  :root[data-scheme^='deep-']:not([data-scheme='deep-copper-glass-2']) .hero {
+    background: radial-gradient(ellipse at 50% 66%, var(--glow, #41211a), transparent 42%), var(--stage);
+  }
+}

@@ -39,6 +39,7 @@ function layout(title, description, path, body, schema) {
     .replaceAll('{{schema}}', schemaMarkup)
     .replaceAll('{{body}}', body);
 }
+const details = new Map();
 for (const s of shows) {
   const path = showPath(s), title = titleFor(s), date = displayShowDate(s.date);
   const description = s.description || 'See Ravello live at ' + locationFor(s) + ' on ' + date + '.';
@@ -60,14 +61,19 @@ for (const s of shows) {
     '</p><div class="actions"><a class="button" href="' + esc(maps) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
     (tickets && !s.isCancelled ? '<a class="button" href="' + esc(tickets) + '">Event / tickets ↗</a>' : '') +
     '</div></section>';
+  details.set(s.slug, body);
   const dir = new URL(s.slug + '/', output);
   await mkdir(dir, {recursive:true});
   await writeFile(new URL('index.html', dir), layout(title,description,path,body,schema));
 }
-const entries = list => list.length ? '<ul>' + list.map(s => '<li><a href="' + showPath(s) + '">' + esc(titleFor(s)) +
-  '</a> · ' + esc(displayShowDate(s.date)) + (s.isCancelled ? ' · Cancelled' : '') + '</li>').join('') + '</ul>' : '<p class="muted">No dates listed.</p>';
+const entries = list => list.length ? '<ul>' + list.map(s => '<li><a data-show href="' + showPath(s) + '">' + esc(titleFor(s)) +
+  '</a> · ' + esc(displayShowDate(s.date)) + (s.isCancelled ? ' · Cancelled' : '') + '<template>' + details.get(s.slug) + '</template></li>').join('') + '</ul>' : '<p class="muted">No dates listed.</p>';
 await writeFile(new URL('index.html', output), layout('Live shows','Ravello live dates and show archive.','/shows/',
-  '<p class="eyebrow">On the road</p><h1>Live shows</h1><h2>Show dates</h2>' + entries([...shows].reverse())));
+  '<p class="eyebrow">On the road</p><h1>Live shows</h1><h2>Show dates</h2>' + entries([...shows].reverse()) +
+  `<dialog class="show-sheet" aria-label="Show details">
+    <form method="dialog"><button aria-label="Close show details">×</button></form>
+    <div></div>
+  </dialog><script type="module" src="/show-sheet.js"></script>`));
 const urls = ['/', '/tuner/', '/tech/', '/shows/', ...shows.map(showPath)];
 await writeFile(new URL('public/sitemap.xml', root), '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

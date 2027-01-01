@@ -35,6 +35,14 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'ravello-color-scheme',
+      transformIndexHtml(html) {
+        const { colorScheme } = JSON.parse(readFileSync(new URL('./content/site.json', import.meta.url), 'utf8'));
+        const scheme = /^[a-z0-9-]+$/.test(colorScheme ?? '') ? colorScheme : 'copper';
+        return html.replace('<html ', `<html data-scheme="${scheme}" `);
+      },
+    },
+    {
       name: 'ravello-show-details',
       configureServer(server) {
         showDetailMiddleware(server.middlewares);

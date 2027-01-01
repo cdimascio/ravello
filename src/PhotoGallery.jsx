@@ -2,18 +2,16 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react';
 
 const photos = [
-  ['05', 'Ravello singing under pink lights with an acoustic guitar'],
-  ['06', 'Ravello looking down at the fretboard in black and white'],
-  ['07', 'Ravello at the microphone on a violet-lit stage'],
-  ['02', 'Black-and-white profile of Ravello singing into the microphone'],
-  ['live-acoustic', 'Ravello playing against a colorful stage mural', 'Dan Busler'],
-  ['01', 'Side view of Ravello playing guitar under red light'],
-  ['04', 'Ravello smiling as he plays a chord'],
-  ['03', 'Ravello singing in profile against a dark stage'],
-].map(([id, alt, credit = 'Declan Kelehan']) => ({
-  src: id === 'live-acoustic' ? '/images/live-acoustic.jpg' : `/images/ravello-performance-${id}.jpg`,
-  alt, credit,
-}));
+  ['hero-ravello.png', 'Ravello playing acoustic guitar under amber stage lights'],
+  ['ravello-performance-05.jpg', 'Ravello singing under pink lights with an acoustic guitar', 'Declan Kelehan'],
+  ['ravello-performance-04.jpg', 'Ravello smiling as he plays a chord in black and white', 'Declan Kelehan'],
+  ['ravello-performance-07.jpg', 'Ravello at the microphone on a violet-lit stage', 'Declan Kelehan'],
+  ['ravello-performance-02.jpg', 'Black-and-white profile of Ravello singing into the microphone', 'Declan Kelehan'],
+  ['live-acoustic.jpg', 'Ravello playing against a colorful stage mural', 'Dan Busler'],
+  ['ravello-performance-01.jpg', 'Side view of Ravello playing guitar under red light', 'Declan Kelehan'],
+  ['ravello-performance-06.jpg', 'Ravello looking down at the fretboard in black and white', 'Declan Kelehan'],
+  ['ravello-performance-03.jpg', 'Ravello singing in profile against a dark stage', 'Declan Kelehan'],
+].map(([file, alt, credit]) => ({ src: `/images/${file}`, alt, credit }));
 
 const counter = index => `${String(index + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
 
@@ -44,23 +42,20 @@ export default function PhotoGallery() {
 
   return <section className="section gallery" id="photos" aria-labelledby="gallery-title">
     <div className="section-heading">
-      <div><p className="eyebrow">THE SONG, IN THE ROOM</p><h2 id="gallery-title">Close enough to feel it.</h2></div>
+      <div><p className="eyebrow">Photography</p><h2 id="gallery-title">On stage</h2></div>
       <button className="gallery-all" onClick={() => open(0)}>View all photos ({photos.length}) <ArrowUpRight size={16}/></button>
     </div>
     <div className="gallery-strip" onScroll={({ currentTarget: strip }) => {
       const stride = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
       setVisible(Math.max(0, Math.min(photos.length - 1, Math.round(strip.scrollLeft / stride))));
     }}>
-      {photos.map(({ src, alt }, index) => <button key={src} onClick={() => open(index)} aria-label={`Enlarge photo ${index + 1} — ${alt}`}>
+      {photos.map(({ src, alt, credit }, index) => <button key={src} onClick={() => open(index)} aria-label={`Enlarge photo ${index + 1} — ${alt}${credit ? ` — Photo by ${credit}` : ''}`}>
         <img loading="lazy" src={src} alt={alt}/>
+        {credit && <span className="gallery-credit">Photo by {credit}</span>}
         <Maximize2 size={16}/>
       </button>)}
     </div>
-    <div className="gallery-caption">
-      <span className="gallery-desktop">Photography · Declan Kelehan &amp; Dan Busler</span>
-      <span className="gallery-mobile">Photo · {photos[visible].credit}</span>
-      <span className="gallery-mobile">{counter(visible)}</span>
-    </div>
+    <div className="gallery-caption">{counter(visible)}</div>
     <dialog ref={dialog} className="photo-viewer" aria-label="Live photography" onClose={() => setCurrent(null)}
       onKeyDown={event => {
         if (event.key === 'ArrowLeft') step(-1);
@@ -73,7 +68,7 @@ export default function PhotoGallery() {
       <button className="viewer-prev" aria-label="Previous photo" onClick={() => step(-1)}><ArrowLeft/></button>
       {photo && <figure aria-live="polite" aria-atomic="true">
         <img key={photo.src} src={photo.src} alt={photo.alt}/>
-        <figcaption>{counter(current)} · Photo by {photo.credit}</figcaption>
+        <figcaption>{counter(current)}{photo.credit && ` · Photo by ${photo.credit}`}</figcaption>
       </figure>}
       <button className="viewer-next" aria-label="Next photo" onClick={() => step(1)}><ArrowRight/></button>
     </dialog>

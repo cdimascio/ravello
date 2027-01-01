@@ -59,12 +59,35 @@ content:
       - name: artistName
         type: string
         required: true
+      - name: colorScheme
+        label: Site color scheme
+        type: select
+        default: copper
+        options:
+          values:
+            - { value: copper, label: "Original copper" }
+            - { value: deep-copper, label: "Copper on black" }
+            - { value: deep-copper-glass, label: "Copper on black · Glass" }
+            - { value: deep-copper-glass-2, label: "Copper on black · Glass 2" }
+            - { value: teal, label: "Smoked teal" }
+            - { value: burgundy, label: "Faded burgundy" }
+            - { value: deep-burgundy, label: "Burgundy on black" }
+            - { value: wine, label: "Wine & copper" }
+            - { value: amber, label: "Vintage amber" }
+            - { value: plum, label: "Smoked plum" }
+            - { value: ember, label: "Black ember" }
+            - { value: crimson, label: "Crimson stage" }
+            - { value: eclipse, label: "Copper eclipse" }
       - name: tagline
         type: string
       - name: bio
         type: text
       - name: spotifyUrl
         label: Spotify artist, album, or playlist URL
+        type: string
+      - name: videoTitle
+        type: string
+      - name: videoCaption
         type: string
       - name: youtubeUrl
         label: YouTube video URL
